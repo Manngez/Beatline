@@ -89,6 +89,7 @@ export function SongQrCard({
               return (
                 <button
                   key={key}
+                  aria-pressed={selected}
                   type="button"
                   onClick={() => {
                     playClickSound();
@@ -143,6 +144,7 @@ export function SongQrCard({
               return (
                 <button
                   key={key}
+                  aria-pressed={selected}
                   type="button"
                   onClick={() => {
                     playClickSound();

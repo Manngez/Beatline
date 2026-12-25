@@ -18,12 +18,12 @@ export function MusicFilters({value,change,count,players}:Props) {
       <strong aria-live="polite">{count.toLocaleString("sv-SE")} {count===1?"låt":"låtar"}</strong>
       {active && <button type="button" onClick={()=>change({})}>Rensa alla</button>}
     </div>
-    {groups.map(({key,label,options})=>{
+    {groups.map(({key,label,options},index)=>{
       const selected=value[key]??[];
       return <div key={key} className="mix-group">
         <button type="button" className="mix-toggle" aria-expanded={open===key}
           onClick={()=>setOpen(open===key?"":key)}>
-          <b>{label}</b>
+          <em aria-hidden>{"ABCDE"[index]}</em><b>{label}</b>
           <span>{selected.length ? selected.map(k=>options[k]).join(", ") : "Alla"}</span>
           <i aria-hidden>{open===key?"−":"+"}</i>
         </button>

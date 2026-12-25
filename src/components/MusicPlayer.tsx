@@ -1,3 +1,4 @@
+import { Mechanism } from "./Jukebox";
 import { useEffect, useRef, useState } from "react";
 import type { Song } from "../types";
 import {
@@ -215,31 +216,14 @@ export function MusicPlayer({
         : "—";
 
   return (
-    <div className="glass-panel w-full overflow-hidden rounded-3xl p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              "h-2 w-2 rounded-full",
-              playing && "animate-pulse bg-emerald-400 shadow-[0_0_10px_#34d399]",
-              !playing && error && "bg-rose-500",
-              !playing && !error && loading && "animate-pulse bg-violet-400",
-              !playing && !error && !loading && "bg-white/25"
-            )}
-          />
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">
-            {playLocal ? "Manuell uppspelning" : "Tyst läge"}
-          </span>
-        </div>
-        <span className="text-[11px] text-white/35">{sourceLabel}</span>
-      </div>
-
+    <div className={"glass-panel jb-player "+(playing?"is-playing":"")}>
+      {playLocal && <Mechanism key={song.id} playing={playing} />}
       {playLocal ? (
-        <div className="flex items-center gap-4">
+        <div className="jb-grille jb-controls flex items-center gap-4">
           <button
             type="button"
             aria-label={playing ? "Pausa låten" : "Spela låten"} onClick={toggle}
-            disabled={loading || (!preview && !error)}
+            disabled={loading || !preview}
             className={cn(
               "group relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full transition duration-300",
               loading && "animate-pulse bg-white/10 text-white/40",
@@ -275,11 +259,11 @@ export function MusicPlayer({
             <div className="text-base font-semibold text-white">
               {loading
                 ? "Laddar låt..."
-                : error && !preview
-                  ? "Kunde inte hitta ljud"
+                : error
+                  ? "Ljud saknas"
                   : playing
-                    ? "Spelar – tryck för att pausa"
-                    : "Tryck för att spela"}
+                    ? "Spelar nu"
+                    : progress > 0 ? "Fortsätt spela" : "Spela låten"}
             </div>
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
               <div
@@ -288,7 +272,7 @@ export function MusicPlayer({
               />
             </div>
             <p className="mt-2 text-[11px] text-white/35">
-              {error ? "Byt kort gratis eller välj QR-kod." : "30 sekunders smakprov"}
+              {error ? "Byt kort gratis eller välj QR-kod." : sourceLabel}
             </p>
           </div>
         </div>
@@ -303,7 +287,7 @@ export function MusicPlayer({
           type="button"
           disabled={!canRequestNewCard}
           onClick={onRequestNewCard}
-          className="mt-4 w-full rounded-2xl border border-amber-400/30 bg-amber-500/15 py-3 text-sm font-bold text-amber-100 transition hover:bg-amber-500/25 disabled:opacity-40"
+          className="jb-redraw w-full rounded-2xl border border-amber-400/30 bg-amber-500/15 py-3 text-sm font-bold text-amber-100 transition hover:bg-amber-500/25 disabled:opacity-40"
         >
           Nytt kort (ljudfel) – gratis
         </button>

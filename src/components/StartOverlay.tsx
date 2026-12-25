@@ -1,94 +1,35 @@
+import { Marquee, Mechanism } from "./Jukebox";
 import { CARDS_TO_WIN } from "../types";
 
 type Mode = "local" | "online";
 
-function WaveLogo() {
-  const bars = [18, 34, 54, 82, 116, 82, 54, 34, 18];
-  return (
-    <div className="start-wave" aria-hidden="true">
-      {bars.map((height, index) => <span key={index} style={{ height }} />)}
-    </div>
-  );
-}
-
-function LocalIcon() {
-  return (
-    <svg viewBox="0 0 180 140" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="62" y="14" width="56" height="102" rx="10" />
-        <circle cx="90" cy="104" r="3" fill="currentColor" />
-        <path d="M82 52v28l24-14-24-14Z" />
-        <circle cx="31" cy="94" r="17" />
-        <path d="M7 132c2-21 10-31 24-31s22 10 24 31" />
-        <circle cx="149" cy="94" r="17" />
-        <path d="M125 132c2-21 10-31 24-31s22 10 24 31" />
-        <path d="M48 54 38 44M132 54l10-10" />
-      </g>
-    </svg>
-  );
-}
-
-function OnlineIcon() {
-  return (
-    <svg viewBox="0 0 180 140" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="90" cy="51" r="33" />
-        <path d="M57 51h66M90 18c12 12 18 23 18 33S102 72 90 84M90 18C78 30 72 41 72 51s6 21 18 33" />
-        <rect x="14" y="66" width="35" height="60" rx="7" />
-        <rect x="72" y="72" width="36" height="60" rx="7" />
-        <rect x="131" y="66" width="35" height="60" rx="7" />
-        <path d="M49 82c8-8 14-12 23-14M108 68c9 2 15 6 23 14" strokeDasharray="5 7" />
-      </g>
-    </svg>
-  );
-}
-
 export function StartOverlay({ choose, quickStart }: { quickStart: () => void; choose: (mode: Mode) => void }) {
   return (
     <div className="beatline-start-overlay">
-      <div className="start-ambient start-ambient-left" />
-      <div className="start-ambient start-ambient-right" />
-      <main className="start-shell">
-        <header className="start-header">
-          <WaveLogo />
-          <div className="start-wordmark">BEATLINE</div>
-          <h1 className="sr-only">Hur vill ni spela?</h1>
-          <button className="primary quick" onClick={quickStart}>
-            <strong>▶ Snabbstart</strong>
-            <span>2 spelare · Blandad musik · En skärm</span>
-          </button>
-        </header>
-
-        <section className="start-options" aria-label="Välj spelläge">
-          <button className="start-card start-card-local" onClick={() => choose("local")}>
-            <div className="start-card-icon"><LocalIcon /></div>
-            <div className="start-card-copy">
-              <span className="start-pill">ANPASSA SPELET</span>
-              <h2>På en enhet</h2>
-              <strong>1–6 spelare</strong>
-              <p>Välj namn, musik eller historia.</p>
-            </div>
-            <span className="start-arrow">›</span>
-          </button>
-
-          <button className="start-card start-card-online" onClick={() => choose("online")}>
-            <div className="start-card-icon"><OnlineIcon /></div>
-            <div className="start-card-copy">
-              <span className="start-pill">FLERA ENHETER</span>
-              <h2>Med mobiler</h2>
-              <strong>Spela tillsammans</strong>
-              <p>Skapa rum eller ange en kod.</p>
-            </div>
-            <span className="start-arrow">›</span>
-          </button>
-        </section>
-
+      <main className="jb-cabinet">
+        <h1><Marquee /></h1>
+        <Mechanism demo />
+        <div className="jb-menu">
+          <div className="jb-script">Välj spel</div>
+          {[
+            ["Snabbstart", "Blandad musik · 2 spelare"],
+            ["På en enhet", "Musik eller historia · 1–6 spelare"],
+            ["Med mobiler", "Skapa rum eller ange en kod"]
+          ].map(([title,subtitle],i)=>
+            <button type="button" className={"jb-key "+(i===0?"quick":"")} key={title}
+              onClick={()=>i===0?quickStart():choose(i===1?"local":"online")}>
+              <b aria-hidden>{"ABC"[i]}</b><span><strong>{title}</strong><small>{subtitle}</small></span>
+              <i aria-hidden>›</i>
+            </button>)}
+        </div>
+        <div className="jb-grille">
         <details className="rules">
           <summary>Så spelar ni</summary>
           <p>Lyssna på låten eller läs händelsen. Välj var den passar bland dina årtal och bekräfta. Samma år går bra på båda sidor.</p>
           <p>Vid rätt svar kan du säkra potten och lämna över turen eller försöka igen. Vid fel förlorar du bara potten.</p>
           <b>Först till {CARDS_TO_WIN} säkra kort vinner.</b>
         </details>
+        </div>
       </main>
     </div>
   );
