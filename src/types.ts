@@ -37,6 +37,7 @@ export interface GameState {
   currentPlayerIndex: number;
   currentSong: Song | null;
   placementSlot: number | null;
+  missedTimeline?: Song[];
   /** Cards earned this turn (not yet banked) */
   roundCards: Song[];
   /** Working timeline for placement = banked + round cards */

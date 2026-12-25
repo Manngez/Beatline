@@ -13,6 +13,7 @@ import { cn } from "../utils/cn";
 import { playClickSound } from "../utils/sounds";
 
 interface SetupScreenProps {
+  previous?: import("../types").GameState;
   onStart: (
     names: string[],
     useTokens: boolean,
@@ -106,13 +107,13 @@ function CategoryIcon({ kind, className = "h-6 w-6" }: IconProps & { kind: SongC
   return <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">{icons[kind]}</svg>;
 }
 
-export function SetupScreen({ onStart }: SetupScreenProps) {
-  const [playerCount, setPlayerCount] = useState(2);
-  const [names, setNames] = useState(["", ""]);
-  const [useTokens, setUseTokens] = useState(true);
-  const [contentMode, setContentMode] = useState<GameContentMode>("music");
-  const [category, setCategory] = useState<SongCategory>("mixed");
-  const [historyCategory, setHistoryCategory] = useState<HistoryCategory>("all");
+export function SetupScreen({ onStart, previous }: SetupScreenProps) {
+  const [playerCount, setPlayerCount] = useState(previous?.players.length ?? 2);
+  const [names, setNames] = useState(previous?.players.map((p,i) => p.name === "Spelare " + (i+1) ? "" : p.name) ?? ["", ""]);
+  const [useTokens, setUseTokens] = useState(previous?.useTokens ?? true);
+  const [contentMode, setContentMode] = useState<GameContentMode>(previous?.contentMode ?? "music");
+  const [category, setCategory] = useState<SongCategory>(previous?.category ?? "mixed");
+  const [historyCategory, setHistoryCategory] = useState<HistoryCategory>(previous?.historyCategory ?? "all");
   const musicCounts = useMemo(() => getCategoryCounts(), []);
   const historyCounts = useMemo(() => getHistoryCategoryCounts(), []);
 
@@ -122,13 +123,13 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
     setNames((previous) => {
       const next = [...previous];
       while (next.length < count) next.push("");
-      return next.slice(0, count);
+      return next;
     });
   };
 
   const handleStart = () => {
     playClickSound();
-    onStart(names.map((name, index) => name.trim() || `Spelare ${index + 1}`), useTokens, category, undefined, contentMode, historyCategory);
+    onStart(names.slice(0, playerCount).map((name, index) => name.trim() || `Spelare ${index + 1}`), useTokens, category, undefined, contentMode, historyCategory);
   };
 
   const selectedMeta = contentMode === "music" ? CATEGORY_META[category] : HISTORY_CATEGORY_META[historyCategory];
@@ -182,23 +183,23 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
         </section>
 
         <section>
-          <h2 className="mb-4 text-sm font-black uppercase tracking-[0.18em]">Välj antal spelare</h2>
+          <h2 className="mb-4 text-sm font-black uppercase tracking-[0.18em]">Antal spelare</h2>
           <div className="grid grid-cols-6 gap-2 sm:gap-3">
             {[1, 2, 3, 4, 5, 6].map((number) => <button key={number} aria-pressed={number === playerCount} type="button" onClick={() => updateCount(number)} className={cn("flex h-14 items-center justify-center rounded-xl border text-lg font-black transition active:scale-95", playerCount === number ? "border-fuchsia-300 bg-gradient-to-br from-fuchsia-500 to-pink-600 shadow-[0_0_24px_rgba(217,70,239,0.36)]" : "border-violet-500/25 bg-black/30 text-white/70")}>{number}</button>)}
           </div>
         </section>
 
         <section>
-          <h2 className="mb-4 text-sm font-black uppercase tracking-[0.18em]">Spelare</h2>
+          <h2 className="mb-4 text-sm font-black uppercase tracking-[0.18em]">Namn (valfritt)</h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            {names.map((name, index) => <div key={index} className="flex items-center gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-black text-white shadow-[0_0_18px_rgba(255,255,255,0.1)]" style={{ backgroundColor: PLAYER_COLORS[index] }}>{index + 1}</div><div className="flex min-w-0 flex-1 items-center rounded-xl border border-white/15 bg-black/30 px-3 focus-within:border-fuchsia-400/50"><input value={name} onChange={(event) => { const next = [...names]; next[index] = event.target.value; setNames(next); }} placeholder={`Spelare ${index + 1}`} maxLength={16} className="min-w-0 flex-1 bg-transparent py-3 font-semibold outline-none placeholder:text-white/40" /><span className="h-5 w-5 rounded-full border-2 border-white/70" style={{ backgroundColor: PLAYER_COLORS[index] }} /></div></div>)}
+            {names.slice(0, playerCount).map((name, index) => <div key={index} className="flex items-center gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-black text-white shadow-[0_0_18px_rgba(255,255,255,0.1)]" style={{ backgroundColor: PLAYER_COLORS[index] }}>{index + 1}</div><div className="flex min-w-0 flex-1 items-center rounded-xl border border-white/15 bg-black/30 px-3 focus-within:border-fuchsia-400/50"><input aria-label={`Namn på spelare ${index + 1}`} value={name} onChange={(event) => { const next = [...names]; next[index] = event.target.value; setNames(next); }} placeholder={`Spelare ${index + 1}`} maxLength={16} className="min-w-0 flex-1 bg-transparent py-3 font-semibold outline-none placeholder:text-white/40" /><span className="h-5 w-5 rounded-full border-2 border-white/70" style={{ backgroundColor: PLAYER_COLORS[index] }} /></div></div>)}
           </div>
         </section>
 
         <section className="border-t border-white/10 pt-7">
           <div className="flex items-center justify-between gap-4">
-            <div><h2 className="text-sm font-black uppercase tracking-[0.18em]">Tokens</h2><p className="mt-2 text-sm text-white/50">Låt spelarna hoppa över ett svårt kort.</p></div>
-            <button type="button" aria-pressed={useTokens} onClick={() => { playClickSound(); setUseTokens((value) => !value); }} className={cn("relative h-12 w-24 rounded-full border p-1 transition", useTokens ? "border-fuchsia-300/70 bg-fuchsia-500/30 shadow-[0_0_20px_rgba(217,70,239,0.2)]" : "border-white/15 bg-black/30")}><span className={cn("flex h-9 w-9 items-center justify-center rounded-full transition-transform", useTokens ? "translate-x-12 bg-fuchsia-500 text-white" : "translate-x-0 bg-white/10 text-white/45")}><TokenIcon className="h-5 w-5" /></span></button>
+            <div><h2 className="text-sm font-black uppercase tracking-[0.18em]">Hoppa över</h2><p className="mt-2 text-sm text-white/50">Varje spelare får två byten från start.</p></div>
+            <button type="button" aria-label="Tillåt byten" aria-pressed={useTokens} onClick={() => { playClickSound(); setUseTokens((value) => !value); }} className={cn("relative h-12 w-24 rounded-full border p-1 transition", useTokens ? "border-fuchsia-300/70 bg-fuchsia-500/30 shadow-[0_0_20px_rgba(217,70,239,0.2)]" : "border-white/15 bg-black/30")}><span className={cn("flex h-9 w-9 items-center justify-center rounded-full transition-transform", useTokens ? "translate-x-12 bg-fuchsia-500 text-white" : "translate-x-0 bg-white/10 text-white/45")}><TokenIcon className="h-5 w-5" /></span></button>
           </div>
         </section>
 
@@ -207,7 +208,7 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
           <div className="mt-5 grid grid-cols-3 divide-x divide-white/10 text-center">
             <div className="px-2"><div className="mx-auto flex h-9 w-9 items-center justify-center text-fuchsia-400">{contentMode === "music" ? <MusicIcon className="h-8 w-8" /> : <HistoryIcon className="h-8 w-8" />}</div><p className="mt-2 text-sm font-black">{selectedMeta.label}</p></div>
             <div className="px-2"><div className="mx-auto flex h-9 w-9 items-center justify-center text-fuchsia-400"><PlayerIcon /></div><p className="mt-2 text-sm font-black">{playerCount} {playerCount === 1 ? "spelare" : "spelare"}</p></div>
-            <div className="px-2"><div className="mx-auto flex h-9 w-9 items-center justify-center text-fuchsia-400"><TokenIcon /></div><p className="mt-2 text-sm font-black">Tokens {useTokens ? "på" : "av"}</p></div>
+            <div className="px-2"><div className="mx-auto flex h-9 w-9 items-center justify-center text-fuchsia-400"><TokenIcon /></div><p className="mt-2 text-sm font-black">Byten {useTokens ? "på" : "av"}</p></div>
           </div>
           <p className="mt-4 text-center text-xs text-white/35">{totalCards} kort i vald kategori</p>
         </section>

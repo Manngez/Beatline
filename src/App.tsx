@@ -55,9 +55,31 @@ function isRemoteAction(value: unknown): value is RemoteAction {
   return ACTION_TYPES.has(value.type);
 }
 
+const matchKey = "beatline.local.v1";
+
+function readMatch(): GameState | undefined {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(matchKey) ?? "null");
+    if (saved?.players?.[saved.currentPlayerIndex] && Array.isArray(saved.deck) &&
+        Array.isArray(saved.workingTimeline) && Array.isArray(saved.roundCards) &&
+        ((saved.phase === "listening" && saved.currentSong) ||
+         (saved.phase === "result" && saved.revealedSong))) return saved;
+  } catch { /* Storage is optional in private browsing. */ }
+}
+
 export default function App() {
-  const { state, startGame, placeCard, continueRound, bankAndEnd, skipSong, redrawAudioFail, setRemoteState, reset } = useGame();
-  const [playMode, setPlayMode] = useState<PlayMode>("chooser");
+  const [saved] = useState(readMatch);
+  const { state, startGame, placeCard, continueRound, bankAndEnd, skipSong, redrawAudioFail, setRemoteState, reset } = useGame(saved);
+  const [playMode, setPlayMode] = useState<PlayMode>(saved ? "local" : "chooser");
+  const [previous, setPrevious] = useState<GameState | undefined>();
+  useEffect(() => {
+    if (playMode !== "local") return;
+    try {
+      if (state.phase === "listening" || state.phase === "result")
+        sessionStorage.setItem(matchKey, JSON.stringify(state));
+      else sessionStorage.removeItem(matchKey);
+    } catch { /* Keep playing even when storage is unavailable. */ }
+  }, [playMode, state]);
   const [audioTarget, setAudioTarget] = useState<AudioTarget>("both");
   const [role, setRole] = useState<OnlineRole>("offline");
   const [status, setStatus] = useState<OnlineStatus>("idle");
@@ -217,8 +239,13 @@ export default function App() {
       {connectionBar}
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(91,33,182,0.35),_transparent_55%)]" />
       <div className="relative z-10">
-        {playMode === "chooser" ? <StartOverlay choose={setPlayMode} />
-        : playMode === "local" ? (state.phase === "setup" ? <><button onClick={() => setPlayMode("chooser")} className="fixed left-4 top-4 z-40 rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm">← Spelsätt</button><SetupScreen onStart={startGame} /></> : <GameBoard state={state} onPlace={placeCard} onContinue={continueRound} onBank={bankAndEnd} onSkip={skipSong} onRedrawAudioFail={redrawAudioFail} onReset={reset} audioTarget={audioTarget} onAudioTargetChange={setAudioTarget} />)
+        {playMode === "chooser" ? <StartOverlay choose={setPlayMode} quickStart={() => {
+          setPlayMode("local");
+          startGame(["Spelare 1", "Spelare 2"], true, "mixed");
+        }} />
+        : playMode === "local" ? (state.phase === "setup" ? <><button onClick={() => setPlayMode("chooser")} className="fixed left-4 top-4 z-40 rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm">← Spelsätt</button><SetupScreen previous={previous} onStart={startGame} /></> : <GameBoard state={state} onPlace={placeCard} onContinue={continueRound} onBank={bankAndEnd} onSkip={skipSong} onRedrawAudioFail={redrawAudioFail} onReset={() => { setPrevious(state); reset(); }}
+          onRematch={() => startGame(state.players.map(p => p.name), state.useTokens, state.category, undefined, state.contentMode, state.historyCategory)}
+          audioTarget={audioTarget} onAudioTargetChange={setAudioTarget} />)
         : role === "offline" ? <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-4 py-12"><button onClick={() => setPlayMode("chooser")} className="mb-5 self-start text-sm text-white/55">← Tillbaka</button><div className="glass-panel rounded-[2rem] p-6"><h1 className="text-3xl font-black">Skapa eller gå med i ett rum</h1><input value={playerName} onChange={(event) => setPlayerName(event.target.value.slice(0, 16))} placeholder="Ditt namn" className="mt-6 w-full rounded-xl border border-white/15 bg-black/25 px-4 py-3" /><div className="mt-4 grid gap-4 sm:grid-cols-2"><div><input value={roomCode} onChange={(event) => setRoomCode(event.target.value.slice(0, 40))} placeholder="Välj rumskod" className="mb-2 w-full rounded-xl border border-white/15 bg-black/25 px-3 py-3" /><button onClick={createRoom} className="w-full rounded-xl bg-violet-600 py-3 font-bold">Skapa rum</button></div><div><input value={joinCode} onChange={(event) => setJoinCode(event.target.value.slice(0, 40))} placeholder="Skriv rumskoden" className="mb-2 w-full rounded-xl border border-white/15 bg-black/25 px-3 py-3" /><button onClick={joinRoom} className="w-full rounded-xl bg-white/10 py-3 font-bold">Gå med</button></div></div>{onlineError && <p className="mt-4 text-red-300">{onlineError}</p>}</div></main>
         : onlineLobby ? <div className="mx-auto max-w-xl px-4 py-8"><button onClick={leaveOnline} className="mb-4 text-sm text-white/55">← Lämna rummet</button><div className="glass-panel rounded-[1.75rem] p-5"><h1 className="text-3xl font-black">{role === "host" ? "Förbered matchen" : "Du är med i lobbyn"}</h1><p className="mt-2 text-white/55">Rum: <strong>{role === "host" ? roomCode : joinCode}</strong></p><div className="mt-5 space-y-2">{lobbyPlayers.map((player) => <div key={player.id} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4"><div><strong>{player.name}</strong><div className={`text-xs ${player.connected ? "text-emerald-300" : "text-rose-300"}`}>{player.connected ? "Ansluten" : "Frånkopplad"}</div></div><span>{player.ready ? "✓ Redo" : "Väntar"}</span></div>)}</div>{role === "guest" && <button onClick={toggleReady} className="mt-5 w-full rounded-2xl bg-violet-600 py-4 font-black">{me?.ready ? "Jag är inte redo" : "Jag är redo"}</button>}{role === "host" && <div className="mt-6 space-y-4"><div className="grid grid-cols-2 gap-2"><button onClick={() => setContentMode("music")} className={`rounded-xl border p-3 font-bold ${contentMode === "music" ? "border-fuchsia-400 bg-fuchsia-500/15" : "border-white/10"}`}>🎵 Musik</button><button onClick={() => setContentMode("history")} className={`rounded-xl border p-3 font-bold ${contentMode === "history" ? "border-amber-400 bg-amber-500/15" : "border-white/10"}`}>📚 Historia</button></div>{contentMode === "music" ? <select value={category} onChange={(event) => setCategory(event.target.value as SongCategory)} className="w-full rounded-xl border border-white/15 bg-black/60 px-4 py-3">{MUSIC_CATEGORIES.map((key) => <option key={key} value={key}>{CATEGORY_META[key].label}</option>)}</select> : <select value={historyCategory} onChange={(event) => setHistoryCategory(event.target.value as HistoryCategory)} className="w-full rounded-xl border border-white/15 bg-black/60 px-4 py-3">{HISTORY_CATEGORIES.map((key) => <option key={key} value={key}>{HISTORY_CATEGORY_META[key].label}</option>)}</select>}<label className="flex items-center gap-3"><input type="checkbox" checked={useTokens} onChange={(event) => setUseTokens(event.target.checked)} /> Använd tokens</label><button onClick={() => allReady && startGame(lobbyPlayers.map((player) => player.name), useTokens, category, lobbyPlayers.map((player) => player.id), contentMode, historyCategory)} disabled={!allReady} className="w-full rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 py-4 font-black disabled:opacity-35">{allReady ? `Starta ${contentMode === "history" ? "historiamatchen" : "musikmatchen"}` : "Väntar tills alla är redo"}</button></div>}</div></div>
         : state.phase === "setup" ? <div className="mx-auto py-20 text-center text-white/60">{status === "error" ? <button onClick={reconnectRoom} className="rounded-xl bg-violet-600 px-5 py-3 font-bold">Återanslut</button> : "Ansluter till lobbyn…"}</div>

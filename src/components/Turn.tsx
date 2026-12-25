@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CARDS_TO_WIN, type GameState } from "../types";
 import { playClickSound } from "../utils/sounds";
-import { Timeline, RevealedCard } from "./Timeline";
+import { Timeline } from "./Timeline";
 import { HistoryExplanation } from "./HistoryCard";
 
 interface Props {
@@ -35,6 +35,14 @@ export function Turn({ state, onPlace, onSkip, onBank, onContinue, onReset, chil
     if (i === cards.length) return "Efter " + cards[i-1].year;
     return cards[i-1].year + " – " + cards[i].year;
   });
+  const reference = state.missedTimeline ?? cards.filter(card => card.id !== revealedSong?.id);
+  const lost = reference.length - player.timeline.length;
+  const year = revealedSong?.year ?? 0;
+  const before = reference.filter(card => card.year < year).at(-1);
+  const after = reference.find(card => card.year > year);
+  const position = reference.some(card => card.year === year) ? "Samma år som ett av dina kort" :
+    before && after ? "Mellan " + before.year + " och " + after.year :
+    before ? "Efter " + before.year : after ? "Före " + after.year : "";
   const won = player.timeline.length + pot >= CARDS_TO_WIN;
   return <main className="turn" ref={top}>
     <header>
@@ -62,26 +70,38 @@ export function Turn({ state, onPlace, onSkip, onBank, onContinue, onReset, chil
         <h2 className="text-xl font-bold my-2">{currentSong.icon} {currentSong.title}</h2>
         <p>{currentSong.artist}</p>
       </section> : children ?? <p className="text-center">Lyssna på låten och välj en plats.</p>}
-      <section>
+      <section className="question">
         <h2 className="text-lg font-bold">{history ? "Var passar händelsen?" : "När kom låten?"}</h2>
-        <p className="text-sm mb-3 text-amber-100/80">Välj en plats. Samma år räknas också som rätt.</p>
+        <p className="text-sm mb-3 text-amber-100/80">Samma år räknas också som rätt.</p>
+        {cards.length === 1 && <div className="anchor-card">
+          <strong>{cards[0].year}</strong>
+          <div><b>{cards[0].title}</b><br />{cards[0].artist}</div>
+        </div>}
         <div className="intervals">
           {intervals.map((label, i) => <button key={i} aria-pressed={slot === i}
             onClick={() => select(i)}>{slot === i && "✓ "}{label}</button>)}
         </div>
-        <button className="primary mt-3" disabled={slot === null} onClick={() => {
+        <button className="primary confirm mt-3" disabled={slot === null} onClick={() => {
           if (slot !== null) { playClickSound(); onPlace(slot); select(null); }
         }}>{slot === null ? "Välj en plats först" : "Bekräfta · " + intervals[slot]}</button>
         {state.useTokens && <button className="w-full mt-2 text-sm" onClick={onSkip}
-          disabled={!player.tokens || !state.deck.length}>Hoppa över (−1) · {player.tokens} kvar</button>}
+          disabled={!player.tokens || !state.deck.length}>{player.tokens ? "Hoppa över · " + player.tokens + (player.tokens === 1 ? " byte kvar" : " byten kvar") : "Inga byten kvar"}</button>}
       </section>
     </>}
     {state.phase === "result" && revealedSong && <section key={revealedSong.id} className="text-center">
-      <p role="status" className={correct ? "text-emerald-200" : "text-rose-200"}>{state.message}</p>
-      <div className="flex justify-center my-3"><RevealedCard song={revealedSong} result={state.lastResult} /></div>
+      <div role="status" className={correct ? "answer right" : "answer wrong"}>
+        <strong>{correct ? "✓ Rätt!" : "Fel svar"}</strong>
+        <h2>{revealedSong.title}</h2>
+        <p>{revealedSong.artist}</p>
+        <b>{year}</b>
+        <p>{position}</p>
+      </div>
+      {!correct && <p className="mb-3 text-sm">{lost > 0 ?
+        "Du förlorar " + lost + " kort i potten." :
+        "Du behåller dina säkra kort."}</p>}
       {correct ? <>
         <button className="primary" onClick={onBank}>{won ? "Säkra segern" : "Säkra " + pot + " kort" + (solo ? "" : " och lämna över")}</button>
-        <button className="mt-2 w-full" onClick={onContinue} disabled={!state.deck.length}>Fortsätt och riskera {pot} kort</button>
+        {!won && state.deck.length > 0 && <button className="mt-2 w-full" onClick={onContinue}>Fortsätt och riskera {pot} kort</button>}
       </> : <button className="primary" onClick={onBank}>{solo ? "Nästa runda" : "Nästa spelare · " + next.name}</button>}
       {history && <div className="mt-4"><HistoryExplanation event={revealedSong} /></div>}
     </section>}

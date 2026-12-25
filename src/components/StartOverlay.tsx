@@ -43,7 +43,7 @@ function OnlineIcon() {
   );
 }
 
-export function StartOverlay({ choose }: { choose: (mode: Mode) => void }) {
+export function StartOverlay({ choose, quickStart }: { quickStart: () => void; choose: (mode: Mode) => void }) {
   return (
     <div className="beatline-start-overlay">
       <div className="start-ambient start-ambient-left" />
@@ -52,18 +52,21 @@ export function StartOverlay({ choose }: { choose: (mode: Mode) => void }) {
         <header className="start-header">
           <WaveLogo />
           <div className="start-wordmark">BEATLINE</div>
-          <h1>Hur vill ni<br />spela?</h1>
-          <p>Musik eller historia väljs i nästa steg.</p>
+          <h1 className="sr-only">Hur vill ni spela?</h1>
+          <button className="primary quick" onClick={quickStart}>
+            <strong>▶ Snabbstart</strong>
+            <span>2 spelare · Blandad musik · En skärm</span>
+          </button>
         </header>
 
         <section className="start-options" aria-label="Välj spelläge">
           <button className="start-card start-card-local" onClick={() => choose("local")}>
             <div className="start-card-icon"><LocalIcon /></div>
             <div className="start-card-copy">
-              <span className="start-pill">LOKALT SPEL</span>
+              <span className="start-pill">ANPASSA SPELET</span>
               <h2>På en enhet</h2>
               <strong>1–6 spelare</strong>
-              <p>Alla spelar på samma telefon eller surfplatta.</p>
+              <p>Välj namn, musik eller historia.</p>
             </div>
             <span className="start-arrow">›</span>
           </button>
@@ -73,8 +76,8 @@ export function StartOverlay({ choose }: { choose: (mode: Mode) => void }) {
             <div className="start-card-copy">
               <span className="start-pill">FLERA ENHETER</span>
               <h2>Med mobiler</h2>
-              <strong>Spela i rum</strong>
-              <p>Gå med via rumskod.</p>
+              <strong>Spela tillsammans</strong>
+              <p>Skapa rum eller ange en kod.</p>
             </div>
             <span className="start-arrow">›</span>
           </button>

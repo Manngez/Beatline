@@ -9,6 +9,7 @@ interface GameBoardProps {
   onBank: () => void;
   onSkip: () => void;
   onRedrawAudioFail: () => void;
+  onRematch?: () => void;
   onReset: () => void;
   audioTarget: AudioTarget;
   onAudioTargetChange: (target: AudioTarget) => void;
@@ -26,7 +27,7 @@ function TrophyIcon({ className = "h-20 w-20" }: IconProps) {
 
 
 
-export function GameBoard({ state, onPlace, onContinue, onBank, onSkip, onRedrawAudioFail, onReset, audioTarget, onAudioTargetChange, onPlayOnCurrentPlayer, canPlayOnCurrentPlayer = false }: GameBoardProps) {
+export function GameBoard({ state, onPlace, onContinue, onBank, onSkip, onRedrawAudioFail, onReset, onRematch, audioTarget, onAudioTargetChange, onPlayOnCurrentPlayer, canPlayOnCurrentPlayer = false }: GameBoardProps) {
   const currentPlayer = state.players[state.currentPlayerIndex];
   const isGameOver = state.phase === "game-over";
   if (isGameOver) {
@@ -38,7 +39,8 @@ export function GameBoard({ state, onPlace, onContinue, onBank, onSkip, onRedraw
       <h1 className="brand-text brand-glow relative mt-3 text-5xl font-black sm:text-6xl">{winner?.name ?? "Vinnare"}</h1>
       <p className="relative mt-3 text-white/55">{state.message}</p>
       <div className="relative mt-8 w-full space-y-3">{state.players.slice().sort((a, b) => b.timeline.length - a.timeline.length).map((player, index) => <div key={player.id} className="flex items-center justify-between rounded-2xl border border-white/10 bg-black/30 px-4 py-4 backdrop-blur-xl"><div className="flex items-center gap-3"><span className={`flex h-9 w-9 items-center justify-center rounded-full font-black ${index === 0 ? "bg-amber-400 text-black" : "bg-white/10"}`}>{index + 1}</span><span className="font-bold">{player.name}</span></div><span className="font-black text-fuchsia-200">{player.timeline.length} kort</span></div>)}</div>
-      <button type="button" onClick={onReset} className="relative mt-8 w-full rounded-2xl border border-fuchsia-300/50 bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 px-10 py-4 text-lg font-black shadow-[0_0_32px_rgba(217,70,239,0.30)]">Spela igen</button>
+      {onRematch && <button className="primary relative mt-6" onClick={onRematch}>Revansch med samma spelare</button>}
+      <button type="button" onClick={onReset} className="relative mt-8 w-full rounded-2xl border border-fuchsia-300/50 bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 px-10 py-4 text-lg font-black shadow-[0_0_32px_rgba(217,70,239,0.30)]">{onRematch ? "Ändra inställningar" : "Spela igen"}</button>
     </main>;
   }
 

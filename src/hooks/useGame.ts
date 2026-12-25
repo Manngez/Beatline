@@ -54,6 +54,7 @@ export function getInitialState(): GameState {
     currentPlayerIndex: 0,
     currentSong: null,
     placementSlot: null,
+    missedTimeline: undefined,
     roundCards: [],
     workingTimeline: [],
     useTokens: true,
@@ -107,6 +108,7 @@ function startPlayerTurn(players: Player[], playerIndex: number, deck: Song[], u
     currentSong: drawn.song,
     deck: drawn.deck,
     placementSlot: null,
+    missedTimeline: undefined,
     roundCards: [],
     workingTimeline: [...player.timeline],
     lastResult: null,
@@ -187,6 +189,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         phase: "result",
         placementSlot: action.slotIndex,
         lastResult: "wrong",
+        missedTimeline: state.workingTimeline,
         revealedSong: song,
         currentSong: null,
         roundCards: [],
@@ -258,8 +261,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   }
 }
 
-export function useGame() {
-  const [state, dispatch] = useReducer(gameReducer, undefined, getInitialState);
+export function useGame(initial?: GameState) {
+  const [state, dispatch] = useReducer(gameReducer, initial, saved => saved ?? getInitialState());
   const startGame = useCallback((names: string[], useTokens: boolean, category: SongCategory, ids?: string[], contentMode: GameContentMode = "music", historyCategory: HistoryCategory = "all") => dispatch({
     type: "START_GAME",
     players: names.map((name, index) => ({ id: ids?.[index] ?? `p${index}`, name })),
