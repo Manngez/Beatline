@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { getHistoryCategoryCounts } from "../data/history";
-import { getCategoryCounts } from "../data/songs";
+import { MusicFilters } from "./MusicFilters";
+import { getSongsForCategory, type Filters } from "../data/songs";
 import {
-  CATEGORY_META,
   HISTORY_CATEGORY_META,
   PLAYER_COLORS,
   type GameContentMode,
@@ -21,11 +21,12 @@ interface SetupScreenProps {
     ids?: string[],
     contentMode?: GameContentMode,
     historyCategory?: HistoryCategory,
+    filters?: Filters,
   ) => void;
 }
 
 type IconProps = { className?: string };
-const MUSIC_CATEGORIES: SongCategory[] = ["mixed", "pop", "swedish", "rap", "rock"];
+
 const HISTORY_CATEGORIES: HistoryCategory[] = ["all", "world", "sweden", "science", "culture", "sport", "society"];
 
 const iconStroke = {
@@ -112,9 +113,9 @@ export function SetupScreen({ onStart, previous }: SetupScreenProps) {
   const [names, setNames] = useState(previous?.players.map((p,i) => p.name === "Spelare " + (i+1) ? "" : p.name) ?? ["", ""]);
   const [useTokens, setUseTokens] = useState(previous?.useTokens ?? true);
   const [contentMode, setContentMode] = useState<GameContentMode>(previous?.contentMode ?? "music");
-  const [category, setCategory] = useState<SongCategory>(previous?.category ?? "mixed");
+  const [filters,setFilters]=useState<Filters>(previous?.filters ?? {});
   const [historyCategory, setHistoryCategory] = useState<HistoryCategory>(previous?.historyCategory ?? "all");
-  const musicCounts = useMemo(() => getCategoryCounts(), []);
+  const matches = useMemo(()=>getSongsForCategory("mixed",filters).length,[filters]);
   const historyCounts = useMemo(() => getHistoryCategoryCounts(), []);
 
   const updateCount = (count: number) => {
@@ -129,12 +130,12 @@ export function SetupScreen({ onStart, previous }: SetupScreenProps) {
 
   const handleStart = () => {
     playClickSound();
-    onStart(names.slice(0, playerCount).map((name, index) => name.trim() || `Spelare ${index + 1}`), useTokens, category, undefined, contentMode, historyCategory);
+    onStart(names.slice(0, playerCount).map((name, index) => name.trim() || `Spelare ${index + 1}`), useTokens, "mixed", undefined, contentMode, historyCategory, filters);
   };
 
-  const selectedMeta = contentMode === "music" ? CATEGORY_META[category] : HISTORY_CATEGORY_META[historyCategory];
-  const totalCards = contentMode === "music" ? musicCounts[category] : historyCounts[historyCategory];
-  const activeCategory = contentMode === "music" ? category : historyCategory;
+  const selectedMeta = contentMode === "music" ? {label:"Musik"} : HISTORY_CATEGORY_META[historyCategory];
+  const totalCards = contentMode === "music" ? matches : historyCounts[historyCategory];
+  const tooFew = contentMode === "music" && matches <= playerCount;
 
   return (
     <main className="setup relative mx-auto min-h-screen max-w-2xl overflow-clip px-4 pb-20 pt-[calc(env(safe-area-inset-top)+8.5rem)] sm:px-6 sm:pt-28">
@@ -166,20 +167,17 @@ export function SetupScreen({ onStart, previous }: SetupScreenProps) {
             </button>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {(contentMode === "music" ? MUSIC_CATEGORIES : HISTORY_CATEGORIES).map((key) => {
-              const meta = contentMode === "music" ? CATEGORY_META[key as SongCategory] : HISTORY_CATEGORY_META[key as HistoryCategory];
-              const count = contentMode === "music" ? musicCounts[key as SongCategory] : historyCounts[key as HistoryCategory];
-              const selected = activeCategory === key;
-              return (
-                <button key={key} aria-pressed={selected} type="button" onClick={() => { playClickSound(); contentMode === "music" ? setCategory(key as SongCategory) : setHistoryCategory(key as HistoryCategory); }} className={cn("flex min-h-14 items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm font-bold transition active:scale-[0.98]", selected ? contentMode === "music" ? "border-fuchsia-400/65 bg-fuchsia-500/15 text-white shadow-[0_0_18px_rgba(217,70,239,0.12)]" : "border-violet-400/65 bg-violet-500/15 text-white shadow-[0_0_18px_rgba(139,92,246,0.12)]" : "border-white/10 bg-black/30 text-white/55")}> 
-                  <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", selected ? "bg-white/10 text-current" : "bg-white/[0.035] text-white/40")}><CategoryIcon kind={key} className="h-6 w-6" /></span>
-                  <span className="min-w-0 flex-1 truncate">{meta.label}</span>
-                  <span className="text-[10px] font-bold text-white/35">{count}</span>
-                </button>
-              );
-            })}
-          </div>
+          {contentMode === "music" ?
+            <MusicFilters value={filters} change={setFilters} count={matches} players={playerCount} /> :
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {HISTORY_CATEGORIES.map(key=>
+                <button key={key} aria-pressed={historyCategory===key} type="button"
+                  onClick={()=>{playClickSound(); setHistoryCategory(key);}}
+                  className="flex items-center rounded-xl text-sm font-bold">
+                  <CategoryIcon kind={key} className="h-5 w-5 shrink-0" />
+                  {HISTORY_CATEGORY_META[key].label}
+                </button>)}
+            </div>}
         </section>
 
         <section>
@@ -213,7 +211,7 @@ export function SetupScreen({ onStart, previous }: SetupScreenProps) {
           <p className="mt-4 text-center text-xs text-white/35">{totalCards} kort i vald kategori</p>
         </section>
 
-        <button type="button" onClick={handleStart} className="primary w-full rounded-[1.5rem] border border-fuchsia-300/60 bg-gradient-to-r from-fuchsia-600 via-pink-500 to-fuchsia-600 py-5 text-xl font-black uppercase tracking-[0.08em] shadow-[0_0_34px_rgba(217,70,239,0.38)] transition active:scale-[0.985]">Starta spel</button>
+        <button type="button" disabled={tooFew} onClick={handleStart} className="primary w-full rounded-[1.5rem] border border-fuchsia-300/60 bg-gradient-to-r from-fuchsia-600 via-pink-500 to-fuchsia-600 py-5 text-xl font-black uppercase tracking-[0.08em] shadow-[0_0_34px_rgba(217,70,239,0.38)] transition active:scale-[0.985]">{tooFew ? "Välj fler låtar" : "Starta spel"}</button>
       </div>
     </main>
   );

@@ -31,6 +31,7 @@ export type GamePhase =
   | "game-over";
 
 export interface GameState {
+  filters?: Record<string, string[]>;
   phase: GamePhase;
   players: Player[];
   deck: Song[];

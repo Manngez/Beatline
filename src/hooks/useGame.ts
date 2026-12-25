@@ -24,7 +24,7 @@ import {
 export type GamePlayerInput = { id: string; name: string };
 
 export type GameAction =
-  | { type: "START_GAME"; players: GamePlayerInput[]; useTokens: boolean; category: SongCategory; contentMode: GameContentMode; historyCategory: HistoryCategory }
+  | { type: "START_GAME"; players: GamePlayerInput[]; useTokens: boolean; category: SongCategory; contentMode: GameContentMode; historyCategory: HistoryCategory; filters?: GameState["filters"] }
   | { type: "PLACE_CARD"; slotIndex: number }
   | { type: "CONTINUE_ROUND" }
   | { type: "BANK_AND_END" }
@@ -133,7 +133,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return incoming;
     }
     case "START_GAME": {
-      const source = action.contentMode === "history" ? getHistoryEvents(action.historyCategory) : getSongsForCategory(action.category);
+      const source = action.contentMode === "history" ? getHistoryEvents(action.historyCategory) : getSongsForCategory(action.category,action.filters);
       const deck = action.contentMode === "history" ? buildUniqueYearHistoryDeck(source) : shuffleDeck(source);
       if (action.players.length === 0 || deck.length < action.players.length + 1) return state;
       const players: Player[] = action.players.map((input, index) => ({
@@ -151,6 +151,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...getInitialState(),
         players,
         category: action.category,
+        filters: action.contentMode === "music" ? action.filters : undefined,
         contentMode: action.contentMode,
         historyCategory: action.historyCategory,
         ...startPlayerTurn(players, startIndex, deck, action.useTokens, action.contentMode),
@@ -263,8 +264,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
 export function useGame(initial?: GameState) {
   const [state, dispatch] = useReducer(gameReducer, initial, saved => saved ?? getInitialState());
-  const startGame = useCallback((names: string[], useTokens: boolean, category: SongCategory, ids?: string[], contentMode: GameContentMode = "music", historyCategory: HistoryCategory = "all") => dispatch({
+  const startGame = useCallback((names: string[], useTokens: boolean, category: SongCategory, ids?: string[], contentMode: GameContentMode = "music", historyCategory: HistoryCategory = "all", filters?: GameState["filters"]) => dispatch({
     type: "START_GAME",
+    filters,
     players: names.map((name, index) => ({ id: ids?.[index] ?? `p${index}`, name })),
     useTokens,
     category,

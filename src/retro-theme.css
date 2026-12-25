@@ -235,3 +235,20 @@ main.setup { overflow: clip; }
 @media (prefers-reduced-motion: reduce) {
   .start-wave span, .turn * { animation:none !important; transition:none !important; }
 }
+
+.music-filters { margin-top: 12px; text-align:left; color:#fff1cf; }
+.mix-total, .music-filters button.mix-toggle { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.mix-total { min-height:46px; color:#8cedcf; font-size:18px; }
+.music-filters button { min-height:44px; border-radius:10px; padding:8px 10px; font-size:14px; }
+.mix-group { margin:6px 0; }
+.music-filters button.mix-toggle { width:100%; text-align:left; padding:10px !important; }
+.mix-toggle b { flex-shrink:0; }
+.mix-toggle span { flex:1; text-align:right; color:#ffdc95 !important; overflow-wrap:anywhere; }
+.mix-toggle i { font:22px system-ui; }
+.mix-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr)); gap:7px; padding:10px 2px; }
+.mix-options button { border:1px solid #996f48; font-weight:600; }
+.mix-options button small { opacity:.8; }
+.music-filters .mix-options button[aria-pressed=true] { background:#ffdf97 !important; color:#2c160c !important; text-shadow:none; }
+.music-filters p { grid-column:1/-1; font-size:13px; line-height:1.45; color:#f8deb4; }
+.music-filters p[role=alert] { color:#ffb8a6; font-weight:bold; }
+.setup button.primary:disabled { opacity:1 !important; background:#654639 !important; color:#ffeaca !important; font-size:14px; }
