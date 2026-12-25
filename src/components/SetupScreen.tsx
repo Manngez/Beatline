@@ -136,7 +136,7 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
   const activeCategory = contentMode === "music" ? category : historyCategory;
 
   return (
-    <main className="relative mx-auto min-h-screen max-w-2xl overflow-hidden px-4 pb-20 pt-[calc(env(safe-area-inset-top)+8.5rem)] sm:px-6 sm:pt-28">
+    <main className="setup relative mx-auto min-h-screen max-w-2xl overflow-clip px-4 pb-20 pt-[calc(env(safe-area-inset-top)+8.5rem)] sm:px-6 sm:pt-28">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[38rem] bg-[radial-gradient(circle_at_50%_9%,_rgba(217,70,239,0.24),_transparent_52%)]" />
       <div className="pointer-events-none absolute left-[-12rem] top-[34rem] h-80 w-80 rounded-full bg-violet-600/10 blur-3xl" />
 
@@ -151,13 +151,13 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
         <section>
           <h2 className="mb-4 text-sm font-black uppercase tracking-[0.18em]">Välj kategori</h2>
           <div className="grid grid-cols-2 gap-3 sm:gap-5">
-            <button type="button" onClick={() => { playClickSound(); setContentMode("music"); }} className={cn("relative min-h-56 rounded-[1.8rem] border p-5 text-center transition duration-200 active:scale-[0.985]", contentMode === "music" ? "border-fuchsia-400 bg-fuchsia-500/[0.09] shadow-[0_0_32px_rgba(217,70,239,0.22)]" : "border-violet-500/25 bg-black/30")}> 
+            <button aria-pressed={contentMode === "music"} type="button" onClick={() => { playClickSound(); setContentMode("music"); }} className={cn("relative min-h-56 rounded-[1.8rem] border p-5 text-center transition duration-200 active:scale-[0.985]", contentMode === "music" ? "border-fuchsia-400 bg-fuchsia-500/[0.09] shadow-[0_0_32px_rgba(217,70,239,0.22)]" : "border-violet-500/25 bg-black/30")}> 
               {contentMode === "music" && <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-fuchsia-500 shadow-[0_0_20px_rgba(217,70,239,0.55)]"><CheckIcon /></span>}
               <div className="mx-auto mt-5 flex h-20 w-20 items-center justify-center text-fuchsia-300 drop-shadow-[0_0_20px_rgba(244,114,208,0.65)]"><MusicIcon className="h-16 w-16" /></div>
               <h3 className="mt-4 text-2xl font-black">Musik</h3>
               <p className="mt-2 text-sm leading-6 text-white/55">Låtar, artister och musikfrågor</p>
             </button>
-            <button type="button" onClick={() => { playClickSound(); setContentMode("history"); }} className={cn("relative min-h-56 rounded-[1.8rem] border p-5 text-center transition duration-200 active:scale-[0.985]", contentMode === "history" ? "border-violet-400 bg-violet-500/[0.1] shadow-[0_0_32px_rgba(139,92,246,0.24)]" : "border-violet-500/25 bg-black/30")}> 
+            <button aria-pressed={contentMode === "history"} type="button" onClick={() => { playClickSound(); setContentMode("history"); }} className={cn("relative min-h-56 rounded-[1.8rem] border p-5 text-center transition duration-200 active:scale-[0.985]", contentMode === "history" ? "border-violet-400 bg-violet-500/[0.1] shadow-[0_0_32px_rgba(139,92,246,0.24)]" : "border-violet-500/25 bg-black/30")}> 
               {contentMode === "history" && <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-violet-500 shadow-[0_0_20px_rgba(139,92,246,0.55)]"><CheckIcon /></span>}
               <div className="mx-auto mt-5 flex h-20 w-20 items-center justify-center text-violet-400 drop-shadow-[0_0_20px_rgba(139,92,246,0.7)]"><HistoryIcon className="h-16 w-16" /></div>
               <h3 className="mt-4 text-2xl font-black">Historia</h3>
@@ -171,7 +171,7 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
               const count = contentMode === "music" ? musicCounts[key as SongCategory] : historyCounts[key as HistoryCategory];
               const selected = activeCategory === key;
               return (
-                <button key={key} type="button" onClick={() => { playClickSound(); contentMode === "music" ? setCategory(key as SongCategory) : setHistoryCategory(key as HistoryCategory); }} className={cn("flex min-h-14 items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm font-bold transition active:scale-[0.98]", selected ? contentMode === "music" ? "border-fuchsia-400/65 bg-fuchsia-500/15 text-white shadow-[0_0_18px_rgba(217,70,239,0.12)]" : "border-violet-400/65 bg-violet-500/15 text-white shadow-[0_0_18px_rgba(139,92,246,0.12)]" : "border-white/10 bg-black/30 text-white/55")}> 
+                <button key={key} aria-pressed={selected} type="button" onClick={() => { playClickSound(); contentMode === "music" ? setCategory(key as SongCategory) : setHistoryCategory(key as HistoryCategory); }} className={cn("flex min-h-14 items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm font-bold transition active:scale-[0.98]", selected ? contentMode === "music" ? "border-fuchsia-400/65 bg-fuchsia-500/15 text-white shadow-[0_0_18px_rgba(217,70,239,0.12)]" : "border-violet-400/65 bg-violet-500/15 text-white shadow-[0_0_18px_rgba(139,92,246,0.12)]" : "border-white/10 bg-black/30 text-white/55")}> 
                   <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", selected ? "bg-white/10 text-current" : "bg-white/[0.035] text-white/40")}><CategoryIcon kind={key} className="h-6 w-6" /></span>
                   <span className="min-w-0 flex-1 truncate">{meta.label}</span>
                   <span className="text-[10px] font-bold text-white/35">{count}</span>
@@ -184,7 +184,7 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
         <section>
           <h2 className="mb-4 text-sm font-black uppercase tracking-[0.18em]">Välj antal spelare</h2>
           <div className="grid grid-cols-6 gap-2 sm:gap-3">
-            {[1, 2, 3, 4, 5, 6].map((number) => <button key={number} type="button" onClick={() => updateCount(number)} className={cn("flex h-14 items-center justify-center rounded-xl border text-lg font-black transition active:scale-95", playerCount === number ? "border-fuchsia-300 bg-gradient-to-br from-fuchsia-500 to-pink-600 shadow-[0_0_24px_rgba(217,70,239,0.36)]" : "border-violet-500/25 bg-black/30 text-white/70")}>{number}</button>)}
+            {[1, 2, 3, 4, 5, 6].map((number) => <button key={number} aria-pressed={number === playerCount} type="button" onClick={() => updateCount(number)} className={cn("flex h-14 items-center justify-center rounded-xl border text-lg font-black transition active:scale-95", playerCount === number ? "border-fuchsia-300 bg-gradient-to-br from-fuchsia-500 to-pink-600 shadow-[0_0_24px_rgba(217,70,239,0.36)]" : "border-violet-500/25 bg-black/30 text-white/70")}>{number}</button>)}
           </div>
         </section>
 
@@ -212,7 +212,7 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
           <p className="mt-4 text-center text-xs text-white/35">{totalCards} kort i vald kategori</p>
         </section>
 
-        <button type="button" onClick={handleStart} className="w-full rounded-[1.5rem] border border-fuchsia-300/60 bg-gradient-to-r from-fuchsia-600 via-pink-500 to-fuchsia-600 py-5 text-xl font-black uppercase tracking-[0.08em] shadow-[0_0_34px_rgba(217,70,239,0.38)] transition active:scale-[0.985]">Starta spel</button>
+        <button type="button" onClick={handleStart} className="primary w-full rounded-[1.5rem] border border-fuchsia-300/60 bg-gradient-to-r from-fuchsia-600 via-pink-500 to-fuchsia-600 py-5 text-xl font-black uppercase tracking-[0.08em] shadow-[0_0_34px_rgba(217,70,239,0.38)] transition active:scale-[0.985]">Starta spel</button>
       </div>
     </main>
   );

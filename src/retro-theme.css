@@ -149,3 +149,58 @@ main [class*="rounded-2xl"] { border-radius: 12px; }
 @media (max-width: 430px) {
   .start-card::after { width: 76px; height: 76px; left: 10px; }
 }
+
+/* Shared touch controls */
+.turn { max-width: 620px; margin: auto; padding: 12px 12px 85px; display: grid; gap: 10px; grid-template-columns: minmax(0,1fr); overflow-wrap: anywhere; }
+.turn > header, .turn > section, .turn > .glass-panel { padding: 14px; }
+.turn small { color: #ffda8d; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.turn button { min-height: 46px; border-radius: 12px; font-weight: 700; touch-action: manipulation; }
+.turn .glass-panel button.rounded-full { border-radius: 50%; }
+.turn details, .rules { padding: 0 12px; border: 1px solid #dcb77154; border-radius: 14px; background: #28170fe8; }
+.turn summary, .rules summary { padding: 12px 0; cursor: pointer; color: #ffe4ad; font-weight: 700; }
+.turn details[open], .rules[open] { padding-bottom: 12px; }
+.rules { margin: 14px auto 68px; }
+.rules p { margin-bottom: 12px; }
+.intervals { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(126px,100%),1fr)); gap: 8px; }
+.intervals button { min-height: 54px; font-variant-numeric: tabular-nums; border: 1px solid; }
+main.turn .intervals button[aria-pressed=true], main.setup button[aria-pressed=true] {
+  background: #ffdb8a !important; color: #321e0c !important; text-shadow: none; outline: 2px solid #f3bb64; outline-offset: 1px;
+}
+main.setup button[aria-pressed=true] span { color: inherit !important; }
+main button.primary, main.turn > .glass-panel button.rounded-full {
+  background: linear-gradient(#85efcc,#43cdab) !important; color: #092d27 !important; text-shadow: none;
+}
+main button.primary { width: 100%; min-height: 54px; font-weight: 900; }
+body:has(.setup,.turn,.beatline-start-overlay) #beatline-bug-report { position: absolute; top: 16px; bottom: auto; }
+body:has(.turn,.beatline-start-overlay) #beatline-bug-report { display: none; }
+.setup { padding-top: 78px; }
+.setup header { padding: 10px; }
+.setup header > div, .setup header p, .setup section:first-child button > div, .setup section:first-child button > p { display:none; }
+.setup header h1, .setup section h3 { margin: 0; font-size: 20px; }
+.setup header + div { margin-top: 12px; }
+.setup section { margin-bottom: 12px; padding: 12px; }
+.setup section h2 { margin-bottom: 10px; }
+.setup section:first-child button { min-height: 46px; padding: 6px; gap: 4px; }
+.setup section:first-child button > span.absolute { display:none; }
+.setup section:first-child button > span:last-child { display:none; }
+.setup section:first-child button > span.truncate { white-space: normal; overflow-wrap: anywhere; }
+.setup .primary { position: sticky; bottom: max(8px,env(safe-area-inset-bottom)); z-index: 2; padding: 12px; }
+@media (max-width: 759px) {
+  .start-shell { padding: 12px; }
+  .start-wave { height: 48px; transform: scale(.48); margin: 0; }
+  .start-header h1 { font-size: 36px; margin: 8px 0; }
+  .start-header > p { font-size: 14px; padding-bottom: 12px; }
+  .start-options { gap: 10px; margin-top: 14px; }
+  .start-card { min-height: 140px; padding: 12px 8px; grid-template-columns: 22% minmax(0,1fr) 28px; gap: 8px; }
+  .start-card h2 { font-size: 22px; }
+  .start-card p { font-size: 13px; }
+  .start-arrow { width: 26px; height: 26px; }
+  .start-pill { font-size: 10px; }
+}
+main.setup { overflow: clip; }
+.setup section > .grid, .setup section > .grid > div { min-width: 0; }
+.setup section > .grid:has(input) { grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); }
+.setup input { width: 0; scroll-margin-bottom: 90px; }
+.start-header h1 { background: none !important; color: #ffe2a5 !important; -webkit-text-fill-color: currentColor; }
+.start-arrow { display: grid; place-content: center; padding-bottom: 4px; }
+.turn > .glass-panel p { color: #e2c7af; }

@@ -238,7 +238,7 @@ export function MusicPlayer({
         <div className="flex items-center gap-4">
           <button
             type="button"
-            onClick={toggle}
+            aria-label={playing ? "Pausa låten" : "Spela låten"} onClick={toggle}
             disabled={loading || (!preview && !error)}
             className={cn(
               "group relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full transition duration-300",
@@ -248,7 +248,6 @@ export function MusicPlayer({
                 preview &&
                 "bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 text-white shadow-[0_10px_40px_rgba(168,85,247,0.45)] hover:scale-105 active:scale-95"
             )}
-            aria-label={playing ? "Pausa" : "Spela"}
           >
             {playing && (
               <span className="absolute inset-0 animate-ping rounded-full bg-fuchsia-400/20" />
@@ -280,7 +279,7 @@ export function MusicPlayer({
                   ? "Kunde inte hitta ljud"
                   : playing
                     ? "Spelar – tryck för att pausa"
-                    : "Tryck play när ni är redo"}
+                    : "Tryck för att spela"}
             </div>
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
               <div
@@ -289,7 +288,7 @@ export function MusicPlayer({
               />
             </div>
             <p className="mt-2 text-[11px] text-white/35">
-              Låten startar aldrig av sig själv · 30s preview
+              {error ? "Byt kort gratis eller välj QR-kod." : "30 sekunders smakprov"}
             </p>
           </div>
         </div>

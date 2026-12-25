@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { CARDS_TO_WIN } from "../types";
 
 type Mode = "local" | "online";
 
@@ -43,29 +43,7 @@ function OnlineIcon() {
   );
 }
 
-export function StartOverlay() {
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    const sync = () => {
-      const chooser = Array.from(document.querySelectorAll("h1")).some((node) => node.textContent?.includes("Hur vill ni spela"));
-      if (chooser) setVisible(true);
-    };
-    const observer = new MutationObserver(sync);
-    observer.observe(document.body, { childList: true, subtree: true });
-    sync();
-    return () => observer.disconnect();
-  }, []);
-
-  const choose = (mode: Mode) => {
-    const label = mode === "local" ? "Lokalt på en enhet" : "Flera enheter";
-    const button = Array.from(document.querySelectorAll("button")).find((node) => node.textContent?.includes(label)) as HTMLButtonElement | undefined;
-    button?.click();
-    setVisible(false);
-  };
-
-  if (!visible) return null;
-
+export function StartOverlay({ choose }: { choose: (mode: Mode) => void }) {
   return (
     <div className="beatline-start-overlay">
       <div className="start-ambient start-ambient-left" />
@@ -84,7 +62,7 @@ export function StartOverlay() {
             <div className="start-card-copy">
               <span className="start-pill">LOKALT SPEL</span>
               <h2>På en enhet</h2>
-              <strong>2–8 spelare</strong>
+              <strong>1–6 spelare</strong>
               <p>Alla spelar på samma telefon eller surfplatta.</p>
             </div>
             <span className="start-arrow">›</span>
@@ -95,18 +73,19 @@ export function StartOverlay() {
             <div className="start-card-copy">
               <span className="start-pill">FLERA ENHETER</span>
               <h2>Med mobiler</h2>
-              <strong>2–20 spelare</strong>
-              <p>Anslut med era mobiler via QR-kod.</p>
+              <strong>Spela i rum</strong>
+              <p>Gå med via rumskod.</p>
             </div>
             <span className="start-arrow">›</span>
           </button>
         </section>
 
-        <footer className="start-footer">
-          <span>⚙<small>Inställningar</small></span>
-          <div><b>♥</b><p>FEEL THE BEAT.<br />PLAY THE LINE.</p></div>
-          <span>?<small>Hjälp</small></span>
-        </footer>
+        <details className="rules">
+          <summary>Så spelar ni</summary>
+          <p>Lyssna på låten eller läs händelsen. Välj var den passar bland dina årtal och bekräfta. Samma år går bra på båda sidor.</p>
+          <p>Vid rätt svar kan du säkra potten och lämna över turen eller försöka igen. Vid fel förlorar du bara potten.</p>
+          <b>Först till {CARDS_TO_WIN} säkra kort vinner.</b>
+        </details>
       </main>
     </div>
   );
