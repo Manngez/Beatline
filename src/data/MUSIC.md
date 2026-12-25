@@ -16,3 +16,17 @@ Samma låt kan förekomma i flera urval. Filter inom en grupp fungerar som ELLER
 Årtalet avser i första hand artistens utgåva. Albumår, singelår och tävlingsår kan skilja sig. Svårighet uppskattas från bland annat popularitet, listplaceringar och manuella bedömningar. Teman och genrer är ungefärliga spelurval. Föräldrar mot barn blandar välkända låtar från olika generationer och är inget filter för explicit språk. Ljud ingår inte i katalogen.
 
 Kör npm test och npm run build efter ändringar.
+
+## Utökning av mindre kategorier
+
+Nya poster ligger efter den ursprungliga katalogen. Tidigare kort har fått kompletterande taggar och vissa felaktiga årtal och förkortade titlar har rättats. Testerna kontrollerar minst 100 träffar per enskilt filter. Kombinerade val kan ge färre träffar.
+
+Underlaget omfattar även följande diskografier och referenslistor.
+
+- [Vikingarna](https://sv.wikipedia.org/wiki/Vikingarna_(musikgrupp)), [Sven-Ingvars](https://sv.wikipedia.org/wiki/Sven-Ingvars), [Lasse Stefanz](https://sv.wikipedia.org/wiki/Lasse_Stefanz)
+- [Hooja](https://en.wikipedia.org/wiki/Hooja), [Bolaget](https://sv.wikipedia.org/wiki/Bolaget_(musikgrupp)), [Elov & Beny](https://sv.wikipedia.org/wiki/Elov_%26_Beny), [Rasmus Gozzi](https://sv.wikipedia.org/wiki/Rasmus_Gozzi)
+- [Sahara Hotnights](https://sv.wikipedia.org/wiki/Sahara_Hotnights), [Lisa Miskovsky](https://sv.wikipedia.org/wiki/Lisa_Miskovsky), [Annika Norlin](https://sv.wikipedia.org/wiki/Annika_Norlin), [Bo Kaspers Orkester](https://sv.wikipedia.org/wiki/Bo_Kaspers_Orkester)
+- [Hov1](https://sv.wikipedia.org/wiki/Hov1), [Timbuktu](https://sv.wikipedia.org/wiki/Timbuktu_(artist))
+- [Reggae](https://jamaicans.com/the-top-200-reggae-songs-from-1962-2022/), [Disco](https://irp-cdn.multiscreensite.com/85856bcd/files/uploaded/top%20100%20disco%20songs.pdf), [Afterski](https://www.akaskidor.se/artiklar/artiklar/nyheter/20090223/varldens-basta-afterskilatar/)
+
+Årtal avser ibland singelåret eller året på Svensktoppen. One-hit wonders är en blandning av olika marknader och artister som förknippas starkt med en särskild låt. Alla inspelningar har inte provspelats.
