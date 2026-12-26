@@ -20,6 +20,14 @@ Projektet publiceras automatiskt till GitHub Pages från grenen `main` via GitHu
 - Under **Mixar** kan du spara egna kombinationer av filter på enheten. De fungerar både lokalt och när du skapar ett rum. Nyligen dragna låtar placeras sist när korten blandas.
 - När ett ljudklipp saknas kan du visa artist och titel och spela vidare.
 
+## Spela med mobiler
+
+Spelledaren öppnar **Med mobiler**, väljer en rumskod och håller lobbyn öppen. Gästerna skriver in samma kod, väljer **Gå med** och trycker på **Jag är redo**. Vid avbrott kan en spelare återansluta från samma webbläsare.
+
+PeerJS förmedlar kontakten mellan enheterna. Om WebRTC dröjer mer än 3,5 sekunder försöker spelet även nå motparten via en tillfällig WebSocket-kanal på [itty.ws](https://ittysockets.com/). Det kräver en uppdaterad version på båda enheterna. Varje försök använder en ny slumpmässig kanal och en separat AES-GCM-nyckel som delas via PeerJS. Reservtjänsten får krypterade meddelanden och anslutningsuppgifter som IP-adress. Använd smeknamn och dela bara rumskoden med deltagarna.
+
+Gästen väntar på både spelarlistan med sin egen plats och spelets aktuella läge. Utan svar avbryts försöket efter 11 sekunder och upprepas en gång. Därefter kan man välja **Återanslut** eller **Ändra rumskod**.
+
 ## Tester
 
 Kör `npm test`, `npx tsc --noEmit` och `npm run build`. För en manuell kontroll av utmaningar, öppna en delad länk i en annan webbläsarprofil och jämför låtordningen. Kontrollera även att en revansch behåller spelare och filter.
