@@ -1,7 +1,11 @@
 import type { Song, SongCategory } from "../types";
 import library from "./musicLibrary.json";
 
-export const groups: {key:string; label:string; options:Record<string,string>}[] = [
+type Group = {key:string; label:string; options:Record<string,string>};
+
+// Keep this independent of genre, theme and difficulty so hits always narrow a mix.
+export const hitGroup = { key: "selection", label: "Urval", options: { hit: "Välkända hits" } };
+export const filterGroups: Group[] = [
   { key:"genre", label:"Genre", options:{
     pop:"Pop", rock:"Rock", metal:"Hårdrock & metal", rap:"Hiphop & rap",
     country:"Country", dans:"Dansband", disco:"Disco & funk", edm:"EDM & house",
@@ -23,6 +27,7 @@ export const groups: {key:string; label:string; options:Record<string,string>}[]
     level1:"Enkel",level2:"Normal",level3:"Svår",level4:"Expert"
   }}
 ];
+export const groups: Group[] = [hitGroup, ...filterGroups];
 
 export type Filters = Record<string,string[]>;
 const tags = new Map<string,Set<string>>();

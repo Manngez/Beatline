@@ -1,6 +1,6 @@
 import { MixShelf } from "./MixShelf";
 import { useMemo, useState } from "react";
-import { groups, optionCounts, type Filters } from "../data/songs";
+import { filterGroups, getSongsForCategory, hitGroup, optionCounts, type Filters } from "../data/songs";
 
 interface Props {
   value: Filters;
@@ -12,6 +12,10 @@ interface Props {
 export function MusicFilters({value,change,count,players}:Props) {
   const [open,setOpen]=useState("");
   const counts=useMemo(()=>open && open !== "mixes" ? optionCounts(value,open) : {},[value,open]);
+  const hitsOnly = value[hitGroup.key]?.includes("hit") ?? false;
+  const hitCount = useMemo(() => hitsOnly ? count :
+    getSongsForCategory("mixed", {...value, [hitGroup.key]: ["hit"]}).length,
+    [hitsOnly, count, value]);
   const active=Object.values(value).some(keys=>keys.length);
   const short=count<=players;
   return <div className="music-filters">
@@ -27,7 +31,14 @@ export function MusicFilters({value,change,count,players}:Props) {
       change(filters);
       setOpen("");
     }} />}
-    {groups.map(({key,label,options},index)=>{
+    <button type="button" className="mix-toggle hit-selector" aria-pressed={hitsOnly}
+      onClick={() => change({...value, [hitGroup.key]: hitsOnly ? [] : ["hit"]})}>
+      <em aria-hidden="true">★</em>
+      <b>{hitGroup.options.hit}</b>
+      <span>{hitCount} {hitCount === 1 ? "låt" : "låtar"}</span>
+      <i aria-hidden="true" />
+    </button>
+    {filterGroups.map(({key,label,options},index)=>{
       const selected=value[key]??[];
       return <div key={key} className="mix-group">
         <button type="button" className="mix-toggle" aria-expanded={open===key}

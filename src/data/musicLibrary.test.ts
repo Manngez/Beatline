@@ -26,4 +26,25 @@ describe("Beatline music library", () => {
     expect(getSongsForCategory("mixed",{...filters,decade:["1980","1990"]}).length).toBeGreaterThan(songs.length);
     expect(getSongsForCategory("mixed",{...filters,theme:["disney"]})).toHaveLength(0);
   });
+  it("keeps a dedicated hits selection across eight decades with Swedish and international choices", () => {
+    const hits = getSongsForCategory("mixed", { selection: ["hit"] });
+    expect(new Set(hits.map(s => s.id)).size).toBeGreaterThanOrEqual(400);
+    expect(new Set(hits.map(s => s.artist)).size).toBeGreaterThanOrEqual(300);
+    expect(new Set(hits.map(s => s.decade)).size).toBe(8);
+    expect(hits.filter(s => s.category === "swedish").length).toBeGreaterThanOrEqual(100);
+    expect(hits).toEqual(expect.arrayContaining([
+      expect.objectContaining({ title: "Sommartider", artist: "Gyllene Tider" }),
+      expect.objectContaining({ title: "Billie Jean", artist: "Michael Jackson" }),
+      expect.objectContaining({ title: "Bara bada bastu", artist: "KAJ" }),
+    ]));
+  });
+  it("restricts other filters to hits and updates counts without widening the selection", () => {
+    const hits = getSongsForCategory("mixed", { selection: ["hit"] });
+    const swedish = { selection: ["hit"], sweden: ["sw"] };
+    const mix = getSongsForCategory("mixed", { ...swedish, decade: ["1990"] });
+    expect(mix).toEqual(hits.filter(s => s.category === "swedish" && s.year >= 1990 && s.year < 2000));
+    expect(mix.length).toBeGreaterThan(15);
+    expect(optionCounts(swedish, "decade")["1990"]).toBe(mix.length);
+    expect(getSongsForCategory("mixed", { selection: [] })).toEqual(ALL_SONGS);
+  });
 });
