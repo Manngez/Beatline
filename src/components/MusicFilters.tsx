@@ -1,3 +1,4 @@
+import { MixShelf } from "./MixShelf";
 import { useMemo, useState } from "react";
 import { groups, optionCounts, type Filters } from "../data/songs";
 
@@ -10,14 +11,22 @@ interface Props {
 
 export function MusicFilters({value,change,count,players}:Props) {
   const [open,setOpen]=useState("");
-  const counts=useMemo(()=>open ? optionCounts(value,open) : {},[value,open]);
+  const counts=useMemo(()=>open && open !== "mixes" ? optionCounts(value,open) : {},[value,open]);
   const active=Object.values(value).some(keys=>keys.length);
   const short=count<=players;
   return <div className="music-filters">
     <div className="mix-total">
       <strong aria-live="polite">{count.toLocaleString("sv-SE")} {count===1?"låt":"låtar"}</strong>
-      {active && <button type="button" onClick={()=>change({})}>Rensa alla</button>}
+      <div className="mix-buttons">
+        {active && <button type="button" onClick={()=>{ change({}); setOpen(""); }}>Rensa</button>}
+        <button type="button" aria-expanded={open==="mixes"}
+          onClick={()=>setOpen(open==="mixes"?"":"mixes")}>★ Mixar</button>
+      </div>
     </div>
+    {open==="mixes" && <MixShelf value={value} count={count} select={filters=>{
+      change(filters);
+      setOpen("");
+    }} />}
     {groups.map(({key,label,options},index)=>{
       const selected=value[key]??[];
       return <div key={key} className="mix-group">

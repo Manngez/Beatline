@@ -1,9 +1,25 @@
+import { useEffect, useState } from "react";
+import { LOG_KEY, readLog, ROUND_SIZE, today } from "../data/five";
 import { Marquee, Mechanism } from "./Jukebox";
 import { CARDS_TO_WIN } from "../types";
 
-type Mode = "local" | "online";
+type Mode = "local" | "online" | "daily";
 
 export function StartOverlay({ choose, quickStart }: { quickStart: () => void; choose: (mode: Mode) => void }) {
+  const [record, setRecord] = useState(() => readLog()[today()]);
+  useEffect(() => {
+    const refresh = () => setRecord(readLog()[today()]);
+    const update = (event: StorageEvent) => { if (event.key === LOG_KEY) refresh(); };
+    window.addEventListener("storage", update);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.removeEventListener("storage", update);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
+  const dailyText = record?.score !== undefined ? "Ditt resultat · " + record.score + " poäng" :
+    record?.guesses.length ? "Fortsätt · " + record.guesses.length + " av " + ROUND_SIZE + " klara" :
+      "Gissa årtal · Utmana en vän";
   return (
     <div className="beatline-start-overlay">
       <main className="jb-cabinet">
@@ -12,20 +28,21 @@ export function StartOverlay({ choose, quickStart }: { quickStart: () => void; c
         <div className="jb-menu">
           <div className="jb-script">Välj spel</div>
           {[
-            ["Snabbstart", "Blandad musik · 2 spelare"],
-            ["På en enhet", "Musik eller historia · 1–6 spelare"],
-            ["Med mobiler", "Skapa rum eller ange en kod"]
-          ].map(([title,subtitle],i)=>
-            <button type="button" className={"jb-key "+(i===0?"quick":"")} key={title}
-              onClick={()=>i===0?quickStart():choose(i===1?"local":"online")}>
-              <b aria-hidden>{"ABC"[i]}</b><span><strong>{title}</strong><small>{subtitle}</small></span>
+            { key: "A", title: "Snabbstart", subtitle: "Blandad musik · 2 spelare", click: quickStart, style: "quick" },
+            { key: "B", title: "På en enhet", subtitle: "1–6 spelare · Musik eller historia", click: () => choose("local") },
+            { key: "C", title: "Med mobiler", subtitle: "Skapa eller gå med i rum", click: () => choose("online") },
+            { key: "D", title: "Dagens fem", subtitle: dailyText, click: () => choose("daily"), style: "daily" },
+          ].map(({ key, title, subtitle, click, style }) =>
+            <button type="button" className={"jb-key " + (style ?? "")} key={key} onClick={click}>
+              <b aria-hidden>{key}</b><span><strong>{title}</strong><small>{subtitle}</small></span>
               <i aria-hidden>›</i>
             </button>)}
         </div>
         <div className="jb-grille">
         <details className="rules">
           <summary>Så spelar ni</summary>
-          <p>Lyssna på låten eller läs händelsen. Välj var den passar bland dina årtal och bekräfta. Samma år går bra på båda sidor.</p>
+          <p><b>Dagens fem</b> visar artist och titel. Gissa utgivningsåret för fem låtar. Du får upp till 100 poäng per låt.</p>
+          <p><b>Tidslinjen</b> · Lyssna på låten eller läs händelsen. Välj var den passar bland dina årtal och bekräfta. Samma år går bra på båda sidor.</p>
           <p>Vid rätt svar kan du säkra potten och lämna över turen eller försöka igen. Vid fel förlorar du bara potten.</p>
           <b>Först till {CARDS_TO_WIN} säkra kort vinner.</b>
         </details>

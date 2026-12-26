@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { participantState } from "../utils/participantState";
 import { getHistoryEvents } from "../data/history";
 import { getSongsForCategory } from "../data/songs";
 import type { GameState, Player, Song } from "../types";
@@ -63,6 +64,21 @@ describe("separate content databases", () => {
     expect(next.contentMode).toBe("history");
     expect(next.players.map((item) => item.id)).toEqual(["host", "guest-1"]);
     expect(next.players.every((item) => item.timeline[0].contentType === "history")).toBe(true);
+  });
+});
+
+describe("room messages", () => {
+  it("keeps all upcoming cards on the host while preserving the player's controls", () => {
+    const host = listeningState({ deck: getSongsForCategory("mixed") });
+    const data = participantState(host);
+    const guest = gameReducer(listeningState(), { type: "SET_REMOTE_STATE", state: data });
+    expect(guest.deck).toEqual([]);
+    expect(guest.remainingCards).toBe(host.deck.length);
+    expect(guest.currentSong).toEqual(host.currentSong);
+    expect(guest.workingTimeline).toEqual(host.workingTimeline);
+    expect(JSON.stringify(guest).length).toBeLessThan(2000);
+    expect(guest.remainingCards).toBeGreaterThan(6800);
+    expect(participantState(listeningState({ deck: [] })).remainingCards).toBe(0);
   });
 });
 

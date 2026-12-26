@@ -134,3 +134,26 @@ main.jb-cabinet .jb-key.quick {background:linear-gradient(#96d7b6,#dcffea 10% 87
   .jb-room .jb-online .glass-panel {padding:16px}
   .jb-room .jb-online h1 {font-size:21px}
 }
+
+.mix-buttons,.mix-presets,.mix-saved { display:flex; gap:7px }
+.jb-room .mix-buttons button { padding:7px 10px; font-size:14px; font-weight:700 }
+.jb-room .mix-total { flex-wrap:wrap }
+.jb-room .music-filters .mix-buttons button[aria-expanded=true] { outline:2px solid #6effce; outline-offset:2px }
+.mix-shelf {
+  margin:12px 0; padding:12px; border-radius:12px; background:#0b2023;
+  box-shadow:inset 0 2px 6px #0009; border:1px solid #b19161;
+}
+.mix-shelf>strong { display:block; font-size:16px; color:#97ffe0; margin-bottom:6px }
+.mix-presets { flex-wrap:wrap; padding-bottom:14px; margin-bottom:9px; border-bottom:1px solid #ffda8d55 }
+.jb-room .mix-shelf button { font-weight:700; font-size:13px }
+.mix-saved { margin:8px 0 12px }
+.mix-saved button:first-child { flex:1; text-align:left; overflow-wrap:anywhere; min-width:0 }
+.jb-room .mix-saved button[aria-label] { width:46px; font-size:22px }
+.mix-saved button small { display:block; font-weight:500; color:#314d4a; font-size:12px }
+.jb-room .mix-saved input {
+  flex:1; min-width:0; width:0; padding:8px; border-radius:8px;
+  color:#fff; background:#17343b; border:1px solid #c6a567; font-size:16px;
+}
+.mix-saved input::placeholder { color:#b3cbc9 }
+.mix-shelf form p { overflow-wrap:anywhere }
+.jb-room .mix-shelf [role=status] { color:#98ffdf }

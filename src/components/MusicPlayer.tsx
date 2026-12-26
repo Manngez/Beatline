@@ -272,7 +272,7 @@ export function MusicPlayer({
               />
             </div>
             <p className="mt-2 text-[11px] text-white/35">
-              {error ? "Byt kort gratis eller välj QR-kod." : sourceLabel}
+              {error ? "Visa låtens namn eller välj QR-kod." : sourceLabel}
             </p>
           </div>
         </div>
@@ -281,6 +281,12 @@ export function MusicPlayer({
           Ljudet spelas via QR på andra enheter. Denna enhet är tyst.
         </div>
       )}
+
+      {error && playLocal && <details key={song.id} className="mx-3 mb-3 text-center">
+        <summary>Spela utan ljud · visa artist och titel</summary>
+        <strong className="block text-lg">{song.title}</strong>
+        <span>{song.artist}</span>
+      </details>}
 
       {(error || (!preview && !loading)) && onRequestNewCard && (
         <button

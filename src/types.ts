@@ -35,6 +35,8 @@ export interface GameState {
   phase: GamePhase;
   players: Player[];
   deck: Song[];
+  /** Supplied instead of the unplayed deck to room participants. */
+  remainingCards?: number;
   currentPlayerIndex: number;
   currentSong: Song | null;
   placementSlot: number | null;

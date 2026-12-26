@@ -30,3 +30,7 @@ Underlaget omfattar även följande diskografier och referenslistor.
 - [Reggae](https://jamaicans.com/the-top-200-reggae-songs-from-1962-2022/), [Disco](https://irp-cdn.multiscreensite.com/85856bcd/files/uploaded/top%20100%20disco%20songs.pdf), [Afterski](https://www.akaskidor.se/artiklar/artiklar/nyheter/20090223/varldens-basta-afterskilatar/)
 
 Årtal avser ibland singelåret eller året på Svensktoppen. One-hit wonders är en blandning av olika marknader och artister som förknippas starkt med en särskild låt. Alla inspelningar har inte provspelats.
+
+## Stickprov för Dagens fem
+
+Sju kort har fått korrigerade uppgifter eller bytts ut på samma position i katalogen. Underlaget för Miriam Bryant är [Swedish Charts](https://swedishcharts.com/artist/miriam-bryant-191407), [Bad Taste Empire](https://www.badtasteempire.com/artists/miriam-bryant-2/) och singeluppgifter för [Under någon ny](https://music.apple.com/us/album/under-n%C3%A5gon-ny-single/1659907321) och [Gråter om du vill](https://music.apple.com/us/album/gr%C3%A5ter-om-du-vill-single/1600947975). Artistuppgiften för [Den glider in](https://music.apple.com/us/album/den-glider-in-single/761230639) omfattar även Tre Kronor.

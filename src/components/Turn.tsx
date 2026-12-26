@@ -10,14 +10,16 @@ interface Props {
   onSkip: () => void;
   onBank: () => void;
   onContinue: () => void;
+  waitingForGuest?: boolean;
   onReset?: () => void;
   children?: ReactNode;
 }
 
-export function Turn({ state, onPlace, onSkip, onBank, onContinue, onReset, children }: Props) {
+export function Turn({ state, waitingForGuest, onPlace, onSkip, onBank, onContinue, onReset, children }: Props) {
   const { players, currentPlayerIndex, workingTimeline: cards, currentSong, revealedSong, roundCards } = state;
   const player = players[currentPlayerIndex];
   const pot = roundCards.length;
+  const cardsLeft = state.remainingCards ?? state.deck.length;
   const history = state.contentMode === "history";
   const correct = state.lastResult === "correct";
   const solo = players.length === 1;
@@ -26,8 +28,7 @@ export function Turn({ state, onPlace, onSkip, onBank, onContinue, onReset, chil
   const top = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     select(null);
-    if (top.current && top.current.getBoundingClientRect().top < 0)
-      top.current.scrollIntoView({block: "start"});
+    if (top.current && top.current.getBoundingClientRect().top < 64) window.scrollTo(0, 0);
   }, [currentSong?.id, currentPlayerIndex, state.phase]);
   const intervals = Array.from({ length: cards.length + 1 }, (_, i) => {
     if (!cards.length) return "Första kortet";
@@ -71,6 +72,9 @@ export function Turn({ state, onPlace, onSkip, onBank, onContinue, onReset, chil
         <p>{currentSong.artist}</p>
       </section> : children ?? <p className="text-center">Lyssna på låten och välj en plats.</p>}
       <section className="question">
+        {waitingForGuest ? <p className="text-center font-bold" role="status">
+          {player.name} väljer årtal på sin mobil.
+        </p> : <>
         <h2 className="text-lg font-bold">{history ? "Var passar händelsen?" : "När kom låten?"}</h2>
         <p className="text-sm mb-3 text-amber-100/80">Samma år räknas också som rätt.</p>
         {cards.length === 1 && <div className="anchor-card">
@@ -85,7 +89,8 @@ export function Turn({ state, onPlace, onSkip, onBank, onContinue, onReset, chil
           if (slot !== null) { playClickSound(); onPlace(slot); select(null); }
         }}>{slot === null ? "Välj en plats först" : "Bekräfta · " + intervals[slot]}</button>
         {state.useTokens && <button className="w-full mt-2 text-sm" onClick={onSkip}
-          disabled={!player.tokens || !state.deck.length}>{player.tokens ? "Hoppa över · " + player.tokens + (player.tokens === 1 ? " byte kvar" : " byten kvar") : "Inga byten kvar"}</button>}
+          disabled={!player.tokens || !cardsLeft}>{player.tokens ? "Hoppa över · " + player.tokens + (player.tokens === 1 ? " byte kvar" : " byten kvar") : "Inga byten kvar"}</button>}
+        </>}
       </section>
     </>}
     {state.phase === "result" && revealedSong && <section key={revealedSong.id} className="text-center">
@@ -99,9 +104,9 @@ export function Turn({ state, onPlace, onSkip, onBank, onContinue, onReset, chil
       {!correct && <p className="mb-3 text-sm">{lost > 0 ?
         "Du förlorar " + lost + " kort i potten." :
         "Du behåller dina säkra kort."}</p>}
-      {correct ? <>
+      {waitingForGuest ? <p role="status">{player.name} fortsätter på sin mobil.</p> : correct ? <>
         <button className="primary" onClick={onBank}>{won ? "Säkra segern" : "Säkra " + pot + " kort" + (solo ? "" : " och lämna över")}</button>
-        {!won && state.deck.length > 0 && <button className="mt-2 w-full" onClick={onContinue}>Fortsätt och riskera {pot} kort</button>}
+        {!won && cardsLeft > 0 && <button className="mt-2 w-full" onClick={onContinue}>Fortsätt och riskera {pot} kort</button>}
       </> : <button className="primary" onClick={onBank}>{solo ? "Nästa runda" : "Nästa spelare · " + next.name}</button>}
       {history && <div className="mt-4"><HistoryExplanation event={revealedSong} /></div>}
     </section>}

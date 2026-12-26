@@ -1,3 +1,7 @@
+import { DailyFive } from "./components/DailyFive";
+import { parseChallenge } from "./data/five";
+import { participantState } from "./utils/participantState";
+import { rememberDraw } from "./data/rotation";
 import { Marquee } from "./components/Jukebox";
 import { MusicFilters } from "./components/MusicFilters";
 import { getSongsForCategory, type Filters } from "./data/songs";
@@ -71,6 +75,12 @@ function readMatch(): GameState | undefined {
 }
 
 export default function App() {
+  const [challenge, setChallenge] = useState(() => parseChallenge(location.hash));
+  useEffect(() => {
+    const sync = () => setChallenge(parseChallenge(location.hash));
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
   const [saved] = useState(readMatch);
   const { state, startGame, placeCard, continueRound, bankAndEnd, skipSong, redrawAudioFail, setRemoteState, reset } = useGame(saved);
   const [playMode, setPlayMode] = useState<PlayMode>(saved ? "local" : "chooser");
@@ -85,6 +95,17 @@ export default function App() {
   }, [playMode, state]);
   const [audioTarget, setAudioTarget] = useState<AudioTarget>("both");
   const [role, setRole] = useState<OnlineRole>("offline");
+  useEffect(() => {
+    if (role !== "guest" && state.contentMode === "music" && state.players.length &&
+        state.players.every(player => player.timeline.length === 1)) {
+      rememberDraw(state.players.map(player => player.timeline[0].id));
+    }
+  }, [state.players, role, state.contentMode]);
+  const drawnId = state.currentSong?.id;
+  useEffect(() => {
+    if (drawnId && role !== "guest" && state.contentMode === "music")
+      rememberDraw([drawnId]);
+  }, [drawnId, role, state.contentMode]);
   const [status, setStatus] = useState<OnlineStatus>("idle");
   const [roomCode, setRoomCode] = useState("");
   const [joinCode, setJoinCode] = useState("");
@@ -144,7 +165,7 @@ export default function App() {
 
   const attachHostConnection = useCallback((connection: DataConnection) => {
     guestConnectionsRef.current = [...guestConnectionsRef.current, connection];
-    connection.on("open", () => { connection.send({ type: "STATE", state: stateRef.current } satisfies NetworkMessage); connection.send({ type: "LOBBY", players: lobbyRef.current } satisfies NetworkMessage); });
+    connection.on("open", () => { connection.send({ type: "STATE", state: participantState(stateRef.current) } satisfies NetworkMessage); connection.send({ type: "LOBBY", players: lobbyRef.current } satisfies NetworkMessage); });
     connection.on("data", (raw) => {
       const message = raw as Partial<NetworkMessage>;
       if (message.type === "JOIN" && typeof message.playerId === "string" && typeof message.name === "string") {
@@ -158,7 +179,7 @@ export default function App() {
           if (stateRef.current.phase !== "setup" || players.length >= 6) return players;
           return [...players, { id, name: message.name!.trim() || "Spelare", ready: false, isHost: false, connected: true }];
         });
-        connection.send({ type: "STATE", state: stateRef.current } satisfies NetworkMessage);
+        connection.send({ type: "STATE", state: participantState(stateRef.current) } satisfies NetworkMessage);
         return;
       }
       const authenticatedId = connectionPlayerIdsRef.current.get(connection);
@@ -214,7 +235,7 @@ export default function App() {
   const joinRoom = useCallback(() => { const code = normalizeRoomCode(joinCode); if (!playerName.trim()) { setOnlineError("Skriv ditt namn först."); return; } if (!code) { setOnlineError("Skriv rumskoden först."); return; } connectGuest(code, getStoredPlayerId(code)); }, [connectGuest, joinCode, playerName]);
   const reconnectRoom = useCallback(() => { if (status === "connecting" || status === "connected") return; if (role === "host") { const code = normalizeRoomCode(roomCode); if (code) openHostTransport(code); } else if (role === "guest") { const code = normalizeRoomCode(joinCode); if (code) connectGuest(code, playerId || getStoredPlayerId(code)); } }, [connectGuest, joinCode, openHostTransport, playerId, role, roomCode, status]);
 
-  useEffect(() => { if (role !== "host" || status !== "connected") return; const message: NetworkMessage = { type: "STATE", state }; guestConnectionsRef.current.forEach((connection) => connection.open && connection.send(message)); }, [role, state, status]);
+  useEffect(() => { if (role !== "host" || status !== "connected") return; const message: NetworkMessage = { type: "STATE", state: participantState(state) }; guestConnectionsRef.current.forEach((connection) => connection.open && connection.send(message)); }, [role, state, status]);
   useEffect(() => { const tryReconnect = () => { if (document.visibilityState === "visible" && role === "guest" && status !== "connected" && !manualDisconnectRef.current) reconnectRoom(); }; document.addEventListener("visibilitychange", tryReconnect); window.addEventListener("online", tryReconnect); return () => { document.removeEventListener("visibilitychange", tryReconnect); window.removeEventListener("online", tryReconnect); }; }, [reconnectRoom, role, status]);
   useEffect(() => () => peerRef.current?.destroy(), []);
 
@@ -238,12 +259,29 @@ export default function App() {
 
   const connectionBar = showConnectionBar ? <div className="sticky top-0 z-50 border-b border-white/10 bg-black/90 px-3 py-2 backdrop-blur-xl"><div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2"><div><div className="text-sm font-bold">Rum: {role === "host" ? roomCode : joinCode}</div><div className="mt-1 flex items-center gap-2 text-xs text-white/65"><span className={`h-2.5 w-2.5 rounded-full ${statusDot}`} />{statusLabel}</div></div><div className="flex gap-2"><button onClick={reconnectRoom} disabled={status === "connecting" || status === "connected"} className="rounded-xl bg-violet-600 px-3 py-2 text-sm font-bold disabled:bg-white/10 disabled:text-white/45">{status === "connecting" ? "Återansluter…" : status === "connected" ? "Ansluten" : "Återanslut"}</button><button onClick={leaveOnline} className="rounded-xl border border-white/15 px-3 py-2 text-sm">Lämna</button></div></div>{!currentPlayerConnected && currentLobbyPlayer && <div className="mx-auto mt-2 max-w-xl rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">Spelet är pausat – {currentLobbyPlayer.name} är frånkopplad.</div>}</div> : null;
 
+  if (challenge && role === "offline") {
+    return <div className="jb-room min-h-screen">
+      <DailyFive key={challenge.day} {...challenge} leave={() => {
+        if (history.state?.fromBeatline) history.back();
+        else {
+          history.replaceState(null, "", location.pathname + location.search);
+          setChallenge(null);
+        }
+      }} />
+    </div>;
+  }
+
   return (
     <div className="jb-room min-h-screen text-white">
       {connectionBar}
 
       <div className="relative z-10">
-        {playMode === "chooser" ? <StartOverlay choose={setPlayMode} quickStart={() => {
+        {playMode === "chooser" ? <StartOverlay choose={mode => {
+          if (mode === "daily") {
+            history.pushState({ fromBeatline: true }, "", "#dagens");
+            setChallenge(parseChallenge(location.hash));
+          } else setPlayMode(mode);
+        }} quickStart={() => {
           setPlayMode("local");
           startGame(["Spelare 1", "Spelare 2"], true, "mixed");
         }} />
@@ -252,9 +290,18 @@ export default function App() {
           audioTarget={audioTarget} onAudioTargetChange={setAudioTarget} />)
         : role === "offline" ? <main className="jb-online mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-4 py-12"><button onClick={() => setPlayMode("chooser")} className="mb-5 self-start text-sm text-white/55">← Tillbaka</button><div className="glass-panel rounded-[2rem] p-6"><Marquee /><h1 className="mt-5 text-2xl font-black">Skapa eller gå med i ett rum</h1><input value={playerName} onChange={(event) => setPlayerName(event.target.value.slice(0, 16))} placeholder="Ditt namn" className="mt-6 w-full rounded-xl border border-white/15 bg-black/25 px-4 py-3" /><div className="mt-4 grid gap-4 sm:grid-cols-2"><div><input value={roomCode} onChange={(event) => setRoomCode(event.target.value.slice(0, 40))} placeholder="Välj rumskod" className="mb-2 w-full rounded-xl border border-white/15 bg-black/25 px-3 py-3" /><button onClick={createRoom} className="w-full rounded-xl bg-violet-600 py-3 font-bold">Skapa rum</button></div><div><input value={joinCode} onChange={(event) => setJoinCode(event.target.value.slice(0, 40))} placeholder="Skriv rumskoden" className="mb-2 w-full rounded-xl border border-white/15 bg-black/25 px-3 py-3" /><button onClick={joinRoom} className="w-full rounded-xl bg-white/10 py-3 font-bold">Gå med</button></div></div>{onlineError && <p className="mt-4 text-red-300">{onlineError}</p>}</div></main>
         : onlineLobby ? <div className="jb-lobby mx-auto max-w-xl px-4 py-8"><button onClick={leaveOnline} className="mb-4 text-sm text-white/55">← Lämna rummet</button><div className="glass-panel rounded-[1.75rem] p-5"><h1 className="text-3xl font-black">{role === "host" ? "Förbered matchen" : "Du är med i lobbyn"}</h1><p className="mt-2 text-white/55">Rum: <strong>{role === "host" ? roomCode : joinCode}</strong></p><div className="mt-5 space-y-2">{lobbyPlayers.map((player) => <div key={player.id} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4"><div><strong>{player.name}</strong><div className={`text-xs ${player.connected ? "text-emerald-300" : "text-rose-300"}`}>{player.connected ? "Ansluten" : "Frånkopplad"}</div></div><span>{player.ready ? "✓ Redo" : "Väntar"}</span></div>)}</div>{role === "guest" && <button onClick={toggleReady} className="mt-5 w-full rounded-2xl bg-violet-600 py-4 font-black">{me?.ready ? "Jag är inte redo" : "Jag är redo"}</button>}{role === "host" && <div className="mt-6 space-y-4"><div className="grid grid-cols-2 gap-2"><button aria-pressed={contentMode==="music"} onClick={() => setContentMode("music")} className={`rounded-xl border p-3 font-bold ${contentMode === "music" ? "border-fuchsia-400 bg-fuchsia-500/15" : "border-white/10"}`}>🎵 Musik</button><button aria-pressed={contentMode==="history"} onClick={() => setContentMode("history")} className={`rounded-xl border p-3 font-bold ${contentMode === "history" ? "border-amber-400 bg-amber-500/15" : "border-white/10"}`}>📚 Historia</button></div>{contentMode === "music" ? <MusicFilters value={filters} change={setFilters} count={matches} players={lobbyPlayers.length} /> : <select value={historyCategory} onChange={(event) => setHistoryCategory(event.target.value as HistoryCategory)} className="w-full rounded-xl border border-white/15 bg-black/60 px-4 py-3">{HISTORY_CATEGORIES.map((key) => <option key={key} value={key}>{HISTORY_CATEGORY_META[key].label}</option>)}</select>}<label className="flex items-center gap-3"><input type="checkbox" checked={useTokens} onChange={(event) => setUseTokens(event.target.checked)} /> Använd tokens</label><button onClick={() => allReady && startGame(lobbyPlayers.map((player) => player.name), useTokens, "mixed", lobbyPlayers.map((player) => player.id), contentMode, historyCategory,filters)} disabled={!allReady || (contentMode==="music" && matches<=lobbyPlayers.length)} className="w-full rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 py-4 font-black disabled:opacity-35">{allReady ? `Starta ${contentMode === "history" ? "historiamatchen" : "musikmatchen"}` : "Väntar tills alla är redo"}</button></div>}</div></div>
-        : state.phase === "setup" ? <div className="mx-auto py-20 text-center text-white/60">{status === "error" ? <button onClick={reconnectRoom} className="rounded-xl bg-violet-600 px-5 py-3 font-bold">Återanslut</button> : "Ansluter till lobbyn…"}</div>
+        : state.phase === "setup" ? <main className="jb-online mx-auto max-w-xl px-5 py-20 text-center">
+          <div className="glass-panel grid gap-5 rounded-2xl p-5">
+            <Marquee />
+            {status === "error" ? <>
+              <p role="alert">{onlineError || "Anslutningen till rummet bröts."}</p>
+              <button onClick={reconnectRoom} className="primary rounded-xl">Återanslut</button>
+            </> : <p role="status">Ansluter till lobbyn…</p>}
+            <button onClick={leaveOnline} className="rounded-xl px-5 py-3">Tillbaka till menyn</button>
+          </div>
+        </main>
         : role === "guest" ? <><MusicPlayer song={state.currentSong} active={state.phase === "listening" && remoteAudioRequest?.songId === state.currentSong?.id} playLocal playRequest={remoteAudioRequest?.requestId} headless showExternalLinks={false} /><div className={pendingAction ? "pointer-events-none opacity-70" : ""}><ParticipantBoard state={state} isMyTurn={isMyTurn && currentPlayerConnected} myPlayerIndex={myPlayerIndex} onPlace={(slot) => sendOrRun({ type: "PLACE_CARD", slotIndex: slot }, () => placeCard(slot))} onContinue={() => sendOrRun({ type: "CONTINUE_ROUND" }, continueRound)} onBank={() => sendOrRun({ type: "BANK_AND_END" }, bankAndEnd)} onSkip={() => sendOrRun({ type: "SKIP_SONG" }, skipSong)} /></div></>
-        : <div className={!currentPlayerConnected ? "pointer-events-none opacity-65" : ""}><GameBoard state={state} onPlace={(slot) => sendOrRun({ type: "PLACE_CARD", slotIndex: slot }, () => placeCard(slot))} onContinue={() => sendOrRun({ type: "CONTINUE_ROUND" }, continueRound)} onBank={() => sendOrRun({ type: "BANK_AND_END" }, bankAndEnd)} onSkip={() => sendOrRun({ type: "SKIP_SONG" }, skipSong)} onRedrawAudioFail={() => sendOrRun({ type: "REDRAW_AUDIO_FAIL" }, redrawAudioFail)} onReset={() => sendOrRun({ type: "RESET" }, reset)} audioTarget={audioTarget} onAudioTargetChange={setAudioTarget} onPlayOnCurrentPlayer={playOnCurrentPlayer} canPlayOnCurrentPlayer={canPlayOnCurrentPlayer} /></div>}
+        : <div className={!currentPlayerConnected ? "pointer-events-none opacity-65" : ""}><GameBoard state={state} waitingForGuest={!isMyTurn} onPlace={(slot) => sendOrRun({ type: "PLACE_CARD", slotIndex: slot }, () => placeCard(slot))} onContinue={() => sendOrRun({ type: "CONTINUE_ROUND" }, continueRound)} onBank={() => sendOrRun({ type: "BANK_AND_END" }, bankAndEnd)} onSkip={() => sendOrRun({ type: "SKIP_SONG" }, skipSong)} onRedrawAudioFail={redrawAudioFail} onReset={() => sendOrRun({ type: "RESET" }, reset)} audioTarget={audioTarget} onAudioTargetChange={setAudioTarget} onPlayOnCurrentPlayer={playOnCurrentPlayer} canPlayOnCurrentPlayer={canPlayOnCurrentPlayer} /></div>}
       </div>
     </div>
   );

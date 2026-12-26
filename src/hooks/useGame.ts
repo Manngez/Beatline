@@ -1,7 +1,8 @@
 import { useCallback, useReducer } from "react";
 import { getHistoryEvents } from "../data/history";
 import { buildUniqueYearHistoryDeck } from "../data/historyDeck";
-import { getSongsForCategory, shuffleDeck } from "../data/songs";
+import { getSongsForCategory } from "../data/songs";
+import { musicDeck, readRecent } from "../data/rotation";
 import {
   CARDS_TO_WIN,
   MAX_TOKENS,
@@ -24,7 +25,7 @@ import {
 export type GamePlayerInput = { id: string; name: string };
 
 export type GameAction =
-  | { type: "START_GAME"; players: GamePlayerInput[]; useTokens: boolean; category: SongCategory; contentMode: GameContentMode; historyCategory: HistoryCategory; filters?: GameState["filters"] }
+  | { type: "START_GAME"; recent?: string[]; players: GamePlayerInput[]; useTokens: boolean; category: SongCategory; contentMode: GameContentMode; historyCategory: HistoryCategory; filters?: GameState["filters"] }
   | { type: "PLACE_CARD"; slotIndex: number }
   | { type: "CONTINUE_ROUND" }
   | { type: "BANK_AND_END" }
@@ -134,7 +135,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case "START_GAME": {
       const source = action.contentMode === "history" ? getHistoryEvents(action.historyCategory) : getSongsForCategory(action.category,action.filters);
-      const deck = action.contentMode === "history" ? buildUniqueYearHistoryDeck(source) : shuffleDeck(source);
+      const deck = action.contentMode === "history" ? buildUniqueYearHistoryDeck(source) : musicDeck(source, action.recent);
       if (action.players.length === 0 || deck.length < action.players.length + 1) return state;
       const players: Player[] = action.players.map((input, index) => ({
         id: input.id,
@@ -266,6 +267,7 @@ export function useGame(initial?: GameState) {
   const [state, dispatch] = useReducer(gameReducer, initial, saved => saved ?? getInitialState());
   const startGame = useCallback((names: string[], useTokens: boolean, category: SongCategory, ids?: string[], contentMode: GameContentMode = "music", historyCategory: HistoryCategory = "all", filters?: GameState["filters"]) => dispatch({
     type: "START_GAME",
+    recent: contentMode === "music" ? readRecent() : undefined,
     filters,
     players: names.map((name, index) => ({ id: ids?.[index] ?? `p${index}`, name })),
     useTokens,

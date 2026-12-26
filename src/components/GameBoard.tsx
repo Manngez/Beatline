@@ -13,6 +13,7 @@ interface GameBoardProps {
   onReset: () => void;
   audioTarget: AudioTarget;
   onAudioTargetChange: (target: AudioTarget) => void;
+  waitingForGuest?: boolean;
   onPlayOnCurrentPlayer?: () => void;
   canPlayOnCurrentPlayer?: boolean;
 }
@@ -27,7 +28,7 @@ function TrophyIcon({ className = "h-20 w-20" }: IconProps) {
 
 
 
-export function GameBoard({ state, onPlace, onContinue, onBank, onSkip, onRedrawAudioFail, onReset, onRematch, audioTarget, onAudioTargetChange, onPlayOnCurrentPlayer, canPlayOnCurrentPlayer = false }: GameBoardProps) {
+export function GameBoard({ state, onPlace, onContinue, onBank, onSkip, onRedrawAudioFail, onReset, onRematch, audioTarget, onAudioTargetChange, waitingForGuest, onPlayOnCurrentPlayer, canPlayOnCurrentPlayer = false }: GameBoardProps) {
   const currentPlayer = state.players[state.currentPlayerIndex];
   const isGameOver = state.phase === "game-over";
   if (isGameOver) {
@@ -45,11 +46,11 @@ export function GameBoard({ state, onPlace, onContinue, onBank, onSkip, onRedraw
   }
 
   const local = audioTarget !== "scan";
-  return <Turn state={state} onPlace={onPlace} onSkip={onSkip} onBank={onBank} onContinue={onContinue} onReset={onReset}>
+  return <Turn state={state} waitingForGuest={waitingForGuest} onPlace={onPlace} onSkip={onSkip} onBank={onBank} onContinue={onContinue} onReset={onReset}>
     {local && <MusicPlayer song={state.currentSong} active autoPlay={false} playLocal
       onRequestNewCard={onRedrawAudioFail} canRequestNewCard={state.deck.length > 0}
       showExternalLinks={audioTarget === "local"} />}
-    {onPlayOnCurrentPlayer && <button disabled={!canPlayOnCurrentPlayer} onClick={onPlayOnCurrentPlayer}>
+    {onPlayOnCurrentPlayer && canPlayOnCurrentPlayer && <button onClick={onPlayOnCurrentPlayer}>
       Spela på {currentPlayer.name}s mobil
     </button>}
     <details open={!local}>
