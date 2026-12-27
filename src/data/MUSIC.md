@@ -1,6 +1,6 @@
 # Beatlines låtkatalog
 
-Den aktiva katalogen i `musicLibrary.json` innehåller 308 låtar från den inskickade listan. Varje kort har fyra fält.
+Den aktiva katalogen i `musicLibrary.json` innehåller 309 låtar. Varje kort har fyra fält.
 
 | Fält | Innehåll |
 | --- | --- |
@@ -9,7 +9,7 @@ Den aktiva katalogen i `musicLibrary.json` innehåller 308 låtar från den insk
 | artist | Artist eller grupp, inklusive angivna gästartister |
 | year | Årtalet för den aktuella artistens version |
 
-Det sista kortet, nummer 308, har alla fyra fält. Länkar, videotitlar, kontrollsummor och ljud ingår inte i katalogen. Spelkorten använder `card-` följt av kortnumret. Låtar med samma titel och olika artister har egna kort.
+Kort 1–308 kommer från den första listan. Kort 309 är [Cheek to Cheek av Sahara Hotnights](https://music.apple.com/us/song/1073986323) från 2007. Länkar, videotitlar, kontrollsummor och ljud ingår inte i katalogen. Spelkorten använder `card-` följt av kortnumret. Låtar med samma titel och olika artister har egna kort.
 
 ## Årtal och namn
 
@@ -22,7 +22,7 @@ Stavning, artistuppgifter och årtal har jämförts med utgivningsuppgifter. Utg
 
 ## Urval
 
-Snabbstart använder 183 låtar från **Välkända hits**. I **På en enhet** och **Med mobiler** kan alla 308 kort dras. **Rensa** återställer hela urvalet. Svårighet och genrer är uppskattningar. **Före 1960** samlar de tidigaste årtiondena.
+Snabbstart använder 183 låtar från **Välkända hits**. I **På en enhet** och **Med mobiler** kan alla 309 kort dras. **Rensa** återställer hela urvalet. Svårighet och genrer är uppskattningar. **Före 1960** samlar de tidigaste årtiondena.
 
 I `songTags.ts` finns kortnummer för teman och nivåer. I `songs.ts` kombineras de till låtlistor och filter. Val i samma grupp breddar urvalet. Val i olika grupper begränsar det. Samma kort räknas bara en gång även om det ingår i flera listor.
 

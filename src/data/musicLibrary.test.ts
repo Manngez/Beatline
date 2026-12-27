@@ -6,11 +6,11 @@ import { ALL_SONGS, featuredLists, getSongsForCategory, groups, optionCounts, or
 const sorted = (ids: number[]) => [...ids].sort((a,b) => a - b);
 
 describe("Beatline music library", () => {
-  it("uses only the 308 numbered cards and preserves every supplied ID", () => {
+  it("uses distinct numbered cards and preserves every supplied ID", () => {
     const ids = library.map(s => s.card);
-    expect(sorted(ids)).toEqual(Array.from({ length: 308 }, (_, i) => i + 1));
-    expect(new Set(library.map(s => [s.artist,s.title].join("|").toLowerCase())).size).toBe(308);
-    expect(ALL_SONGS).toHaveLength(308);
+    expect(sorted(ids)).toEqual(Array.from({ length: library.length }, (_, i) => i + 1));
+    expect(new Set(library.map(s => [s.artist,s.title].join("|").toLowerCase())).size).toBe(library.length);
+    expect(ALL_SONGS).toHaveLength(library.length);
     for (const [i, row] of library.entries()) {
       expect(Object.keys(row).sort()).toEqual(["artist", "card", "title", "year"]);
       expect(row.artist.trim() && row.title.trim()).toBeTruthy();
@@ -20,13 +20,20 @@ describe("Beatline music library", () => {
     }
   });
 
-  it("keeps the truncated last row, accented names, commas and distinct songs with the same title", () => {
+  it("keeps the truncated import row, accented names, commas and distinct songs with the same title", () => {
     const song = (card: number) => ALL_SONGS.find(s => s.id === "card-" + card);
     expect(song(30)?.title).toBe("Bad, Bad Leroy Brown");
     expect(song(44)?.artist).toBe("Céline Dion");
     expect(song(308)).toMatchObject({ title: "Firework", artist: "Katy Perry", year: 2010 });
     expect(ALL_SONGS.filter(s => s.title === "Dynamite").map(s => s.artist).sort()).toEqual(["BTS","Taio Cruz"]);
     expect(ALL_SONGS.filter(s => s.title === "Holiday").map(s => s.artist).sort()).toEqual(["Green Day","Madonna"]);
+  });
+
+  it("includes Cheek to Cheek once in the Swedish rock selection", () => {
+    const songs = getSongsForCategory("mixed", { theme: ["sw"], collection: ["rockstage"], decade: ["2000"] });
+    const matches = songs.filter(s => s.title === "Cheek to Cheek" && s.artist === "Sahara Hotnights");
+    expect(matches).toHaveLength(1);
+    expect(matches[0]).toMatchObject({ id: "card-309", year: 2007 });
   });
 
   it("applies spelling fixes and the year of the artist's original release", () => {
@@ -64,7 +71,7 @@ describe("Beatline music library", () => {
       const options = Object.keys(group.options);
       expect(getSongsForCategory("mixed", { [group.key]: options })).toEqual(ALL_SONGS);
       if (group.key !== "genre") {
-        expect(options.reduce((n,k) => n + getSongsForCategory("mixed",{[group.key]:[k]}).length,0)).toBe(308);
+        expect(options.reduce((n,k) => n + getSongsForCategory("mixed",{[group.key]:[k]}).length,0)).toBe(library.length);
       }
     }
     expect(getSongsForCategory("mixed", { decade:["early"] })).toEqual(ALL_SONGS.filter(s => s.year < 1960));
