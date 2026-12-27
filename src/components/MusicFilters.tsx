@@ -40,22 +40,29 @@ export function MusicFilters({value,change,count,players}:Props) {
     </button>
     {filterGroups.map(({key,label,options},index)=>{
       const selected=value[key]??[];
+      const isCollection=key==="collection";
+      const summary=selected.length ? selected.map(k=>options[k]).join(", ") :
+        isCollection ? "Välj lista" : "Alla";
       return <div key={key} className="mix-group">
         <button type="button" className="mix-toggle" aria-expanded={open===key}
           onClick={()=>setOpen(open===key?"":key)}>
-          <em aria-hidden>{"ABCDE"[index]}</em><b>{label}</b>
-          <span>{selected.length ? selected.map(k=>options[k]).join(", ") : "Alla"}</span>
+          <em aria-hidden>{String.fromCharCode(65 + index)}</em><b>{label}</b>
+          <span>{isCollection && selected.length>1 ? selected.length+" listor valda" : summary}</span>
           <i aria-hidden>{open===key?"−":"+"}</i>
         </button>
         {open===key && <div className="mix-options">
           {Object.entries(options).map(([id,name])=>{
             const checked=selected.includes(id);
+            const size=counts[id]??0;
             return <button type="button" key={id} aria-pressed={checked}
               onClick={()=>change({...value,[key]:checked?selected.filter(s=>s!==id):[...selected,id]})}>
-              {checked?"✓ ":""}{name} <small>{counts[id]??0}</small>
+              {isCollection ? <>{name} <small className="block">{checked?"✓ ":""}{size} {size===1?"låt":"låtar"}</small></> :
+                <>{checked?"✓ ":""}{name} <small>{size}</small></>}
             </button>;
           })}
-          <p>Välj ett eller flera alternativ. Olika grupper kombineras.</p>
+          <p>{isCollection
+            ? "Välj flera listor för att blanda dem. Andra filter begränsar urvalet."
+            : "Välj ett eller flera alternativ. Olika grupper kombineras."}</p>
           {key==="difficulty" && <p>Nivån uppskattar hur lätt låten är att känna igen.</p>}
         </div>}
       </div>;

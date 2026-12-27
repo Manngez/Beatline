@@ -6,11 +6,17 @@ Samma låt kan förekomma i flera urval. Filter inom en grupp fungerar som ELLER
 
 ## Välkända hits
 
-Knappen ovanför Genre begränsar urvalet till 400 handplockade låtar från 1950-talet till 2020-talet. Hundra av dem ingår i Svenska favoriter. Urvalet bygger på igenkänning i en svensk publik med blandade åldrar. Det omfattar bland annat radiohits, allsång, schlager och rockklassiker. Vilka låtar man känner igen är individuellt.
+Knappen Välkända hits begränsar urvalet till 400 handplockade låtar från 1950-talet till 2020-talet. Hundra av dem ingår i Svenska favoriter. Urvalet bygger på igenkänning i en svensk publik med blandade åldrar. Det omfattar bland annat radiohits, allsång, schlager och rockklassiker. Vilka låtar man känner igen är individuellt.
 
 Taggen `hit` har en egen filtergrupp, `selection`, och kan kombineras med alla andra filter. Den sparas med mixen. Både enskilt spel och rum använder samma urval. Urvalet ligger direkt i Beatlines katalog och kräver ingen inloggning hos Spotify.
 
 Årtalen i urvalet har justerats för [The House of the Rising Sun](https://www.grammy.com/news/the-making-of-the-animals-the-house-of-the-rising-sun/), [Mr. Brightside](https://www.officialcharts.com/songs/killers-mr-brightside/) och [Goliat på albumet Colors](https://www.swedishcharts.com/showitem.asp?cat=a&interpret=Laleh&titel=Colors).
+
+## Låtlistor
+
+Radiofavoriter, Svensk allsång, Dansgolvet och Rockklassiker har 100 låtar var. Alla 400 är valda ur Beatlines befintliga katalog. Varje låt ingår i högst en av de fyra listorna. Taggarna `radiohits`, `allsang`, `dancefloor` och `rockhits` tillhör gruppen `collection`.
+
+Välj flera listor för att blanda dem. Välkända hits och andra filter begränsar sedan urvalet. Om du till exempel väljer Svensk allsång och Välkända hits får du de låtar som finns i båda urvalen.
 
 ## Underlag
 

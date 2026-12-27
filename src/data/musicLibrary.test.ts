@@ -38,6 +38,26 @@ describe("Beatline music library", () => {
       expect.objectContaining({ title: "Bara bada bastu", artist: "KAJ" }),
     ]));
   });
+  it("mixes four distinct 100-song collections and respects other filters", () => {
+    const collection = ["radiohits", "allsang", "dancefloor", "rockhits"];
+    const counts = optionCounts({}, "collection");
+    for (const key of collection) expect(counts[key]).toBe(100);
+    const combined = getSongsForCategory("mixed", { collection });
+    expect(new Set(combined.map(s => s.id)).size).toBe(400);
+    const swedish = getSongsForCategory("mixed", { collection: ["allsang"] });
+    expect(swedish.every(s => s.category === "swedish")).toBe(true);
+    const pair = { collection: ["radiohits", "rockhits"] };
+    const songs = getSongsForCategory("mixed", pair);
+    expect(songs).toHaveLength(200);
+    const nineties = getSongsForCategory("mixed", { ...pair, decade: ["1990"] });
+    expect(nineties).toEqual(songs.filter(s => s.year >= 1990 && s.year < 2000));
+    const hits = { selection: ["hit"] };
+    const hitsOnly = getSongsForCategory("mixed", { ...hits, ...pair });
+    const hitCounts = optionCounts(hits, "collection");
+    expect(hitsOnly.length).toBe(hitCounts.radiohits + hitCounts.rockhits);
+    expect(hitsOnly.length).toBeGreaterThan(0);
+    expect(hitsOnly.length).toBeLessThan(songs.length);
+  });
   it("restricts other filters to hits and updates counts without widening the selection", () => {
     const hits = getSongsForCategory("mixed", { selection: ["hit"] });
     const swedish = { selection: ["hit"], sweden: ["sw"] };
