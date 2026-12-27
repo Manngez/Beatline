@@ -5,10 +5,16 @@ type Group = {key:string; label:string; options:Record<string,string>};
 
 // Keep this independent of genre, theme and difficulty so hits always narrow a mix.
 export const hitGroup = { key: "selection", label: "Urval", options: { hit: "Välkända hits" } };
+// Both shelves belong to the same group so a mix can use songs from either.
+export const featuredLists = {
+  hitparad: "Hitparaden", afterparty: "Efterfest", secretpop: "Smygfavoriter",
+  rockstage: "Rockscenen", bingomix: "Bingomix", mellofest: "Mellofest",
+};
+export const originalLists = {
+  radiohits: "Radiofavoriter", allsang: "Svensk allsång", dancefloor: "Dansgolvet", rockhits: "Rockklassiker",
+};
 export const filterGroups: Group[] = [
-  { key:"collection", label:"Låtlistor", options:{
-    radiohits:"Radiofavoriter", allsang:"Svensk allsång", dancefloor:"Dansgolvet", rockhits:"Rockklassiker"
-  }},
+  { key:"collection", label:"Låtlistor", options:{ ...featuredLists, ...originalLists } },
   { key:"genre", label:"Genre", options:{
     pop:"Pop", rock:"Rock", metal:"Hårdrock & metal", rap:"Hiphop & rap",
     country:"Country", dans:"Dansband", disco:"Disco & funk", edm:"EDM & house",

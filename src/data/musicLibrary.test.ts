@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_SONGS, getSongsForCategory, groups, optionCounts } from "./songs";
+import { ALL_SONGS, featuredLists, getSongsForCategory, groups, optionCounts, originalLists } from "./songs";
 
 describe("Beatline music library", () => {
   it("has at least 6800 distinct artist and title pairs", () => {
@@ -57,6 +57,30 @@ describe("Beatline music library", () => {
     expect(hitsOnly.length).toBe(hitCounts.radiohits + hitCounts.rockhits);
     expect(hitsOnly.length).toBeGreaterThan(0);
     expect(hitsOnly.length).toBeLessThan(songs.length);
+  });
+  it("keeps all six new lists selectable and deals shared tracks only once", () => {
+    const collection = Object.keys(featuredLists);
+    const available = groups.find(g => g.key === "collection")?.options;
+    expect(available).toEqual({ ...featuredLists, ...originalLists });
+    expect(collection).toHaveLength(6);
+    const separate = collection.flatMap(key => getSongsForCategory("mixed", { collection: [key] }));
+    const combined = getSongsForCategory("mixed", { collection });
+    const unique = new Set(separate.map(s => s.id));
+    expect(unique.size).toBeGreaterThanOrEqual(922);
+    expect(unique.size).toBeLessThan(separate.length);
+    expect(combined).toHaveLength(unique.size);
+    expect(new Set(combined.map(s => s.id))).toEqual(unique);
+    const mixed = getSongsForCategory("mixed", { collection: [...collection, "radiohits"] });
+    expect(mixed.length).toBeGreaterThan(combined.length);
+    expect(mixed.length).toBeLessThan(combined.length + 100);
+    expect(getSongsForCategory("mixed", { collection: ["mellofest"] })
+      .every(s => s.category === "swedish")).toBe(true);
+    const filters = { selection: ["hit"], decade: ["1990"] };
+    const counts = optionCounts(filters, "collection");
+    for (const key of collection) {
+      const songs = getSongsForCategory("mixed", { ...filters, collection: [key] });
+      expect(songs.length).toBe(counts[key] ?? 0);
+    }
   });
   it("restricts other filters to hits and updates counts without widening the selection", () => {
     const hits = getSongsForCategory("mixed", { selection: ["hit"] });

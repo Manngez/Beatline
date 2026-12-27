@@ -14,6 +14,10 @@ Taggen `hit` har en egen filtergrupp, `selection`, och kan kombineras med alla a
 
 ## Låtlistor
 
+I **Nya listor** finns Hitparaden (184), Efterfest (169), Smygfavoriter (170), Rockscenen (181), Bingomix (135) och Mellofest (103). Varje val använder kort ur Beatlines katalog. Urvalen bygger på gemensamma artister och låttitlar i sex svenska och nordiska Spotifylistor och Beatline. Låtar utan säker motsvarighet i katalogen ingår inte. Korten behåller sina årtal även när en senare utgåva finns på Spotify.
+
+**Välj alla sex** ger 922 unika kort innan andra filter används. Samma kort kan ingå i flera listor. Spelet filtrerar varje kort en gång och blandar sedan resultatet. När du avmarkerar de sex ligger dina val under **Originalmixar** kvar.
+
 Radiofavoriter, Svensk allsång, Dansgolvet och Rockklassiker har 100 låtar var. Alla 400 är valda ur Beatlines befintliga katalog. Varje låt ingår i högst en av de fyra listorna. Taggarna `radiohits`, `allsang`, `dancefloor` och `rockhits` tillhör gruppen `collection`.
 
 Välj flera listor för att blanda dem. Välkända hits och andra filter begränsar sedan urvalet. Om du till exempel väljer Svensk allsång och Välkända hits får du de låtar som finns i båda urvalen.
