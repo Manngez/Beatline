@@ -28,7 +28,7 @@ export function StartOverlay({ choose, quickStart }: { quickStart: () => void; c
         <div className="jb-menu">
           <div className="jb-script">Välj spel</div>
           {[
-            { key: "A", title: "Snabbstart", subtitle: "Blandad musik · 2 spelare", click: quickStart, style: "quick" },
+            { key: "A", title: "Snabbstart", subtitle: "Välkända hits · 2 spelare", click: quickStart, style: "quick" },
             { key: "B", title: "På en enhet", subtitle: "1–6 spelare · Musik eller historia", click: () => choose("local") },
             { key: "C", title: "Med mobiler", subtitle: "Skapa eller gå med i rum", click: () => choose("online") },
             { key: "D", title: "Dagens fem", subtitle: dailyText, click: () => choose("daily"), style: "daily" },

@@ -1,7 +1,7 @@
 import type { Song } from "../types";
 import { shuffleDeck } from "./songs";
 
-const KEY = "beatline.recent.v1";
+const KEY = "beatline.recent.v2";
 const LIMIT = 250;
 
 // Only songs actually drawn on this device are stored, oldest first.

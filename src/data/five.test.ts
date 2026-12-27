@@ -34,7 +34,7 @@ describe("Dagens fem", () => {
       expect(songs.every(s => s.year >= FIRST_YEAR && s.year <= LAST_YEAR)).toBe(true);
     }
     // A shared link must still draw the same cards after catalog additions.
-    expect(dailyRound(day).map(s => s.id)).toEqual(["lib-33", "lib-3425", "lib-2078", "lib-79", "lib-6383"]);
+    expect(dailyRound(day).map(s => s.id)).toEqual(["card-18", "card-149", "card-150", "card-23", "card-213"]);
     expect(dailyRound(day)).not.toEqual(dailyRound("2026-12-27"));
   });
   it("does not reuse today's cards for practice", () => {
@@ -52,7 +52,8 @@ describe("Dagens fem", () => {
   it("shares the date and score with no query parameters, previous hash or answer data", () => {
     const text = shareText(day, 320, "https://example.com/Beatline/?old=test#dagens");
     const link = new URL(text.split("\n").at(-1)!);
-    expect(link.href).toBe("https://example.com/Beatline/#dagens/2026-12-26/320");
+    expect(link.href).toBe("https://example.com/Beatline/#dagens/v2/2026-12-26/320");
+    expect(parseChallenge("#dagens/2026-12-26/320", day)).toEqual({ day });
     expect(parseChallenge(link.hash, "2026-12-29")).toEqual({ day, target: 320 });
     expect(parseChallenge("#dagens", day)).toEqual({ day });
     expect(shareText(day, 500, link.href)).toContain("full pott");
@@ -97,13 +98,13 @@ describe("Music rotation", () => {
   it("remembers at most 250 unique draws and tolerates blocked storage", () => {
     mockStorage();
     rememberDraw(ALL_SONGS.slice(0, 300).map(s => s.id));
-    rememberDraw(["lib-80", "lib-80"]);
+    rememberDraw(["card-80", "card-80"]);
     expect(readRecent()).toHaveLength(250);
-    expect(readRecent().at(-1)).toBe("lib-80");
-    expect(readRecent()[0]).toBe("lib-50");
+    expect(readRecent().at(-1)).toBe("card-80");
+    expect(readRecent()[0]).toBe("card-51");
     vi.stubGlobal("localStorage", undefined);
     expect(readRecent()).toEqual([]);
-    expect(() => rememberDraw(["lib-1"])).not.toThrow();
+    expect(() => rememberDraw(["card-1"])).not.toThrow();
     expect(readLog()).toEqual({});
   });
 });

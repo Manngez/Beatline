@@ -10,45 +10,32 @@ export interface PreviewResult {
 }
 
 function normalize(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
+  return s.toLowerCase().normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/['’]/g, "")
+    .replace(/&/g, " and ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
 
-function scoreMatch(
-  song: Song,
-  trackName: string,
-  artistName: string
-): number {
-  const t = normalize(trackName);
-  const a = normalize(artistName);
-  const wantT = normalize(song.title);
-  const wantA = normalize(song.artist.split(/[,&/]|ft\.|feat\./i)[0]);
+// Only ignore explicit guest credits. Punctuation can be part of a band's name.
+function mainArtist(name: string) {
+  return normalize(name.split(/\s+[(\[]?(?:ft|feat|featuring)\.?\s+/i)[0]);
+}
 
-  let score = 0;
-  if (t === wantT) score += 50;
-  else if (t.includes(wantT) || wantT.includes(t)) score += 30;
-  else {
-    // token overlap
-    const tw = new Set(t.split(" "));
-    const ww = wantT.split(" ").filter((w) => w.length > 2);
-    const hits = ww.filter((w) => tw.has(w)).length;
-    score += hits * 8;
-  }
+function baseTitle(title: string) {
+  return normalize(title
+    .replace(/\s*(?:[-–—]\s*|[(\[])(?:\d{4}\s+)?remaster(?:ed)?(?:\s+\d{4})?[)\]]?\s*$/i, "")
+    .replace(/\s*[(\[](?:ft|feat|featuring)\.?\s+[^)\]]+[)\]]\s*$/i, ""));
+}
 
-  if (a.includes(wantA) || wantA.includes(a)) score += 40;
-  else {
-    const aw = new Set(a.split(" "));
-    const ww = wantA.split(" ").filter((w) => w.length > 2);
-    const hits = ww.filter((w) => aw.has(w)).length;
-    score += hits * 10;
-  }
-
-  return score;
+// A title must never compensate for a different artist, or vice versa.
+export function scoreMatch(song: Pick<Song, "title" | "artist">, title: string, artist: string): number {
+  const name = mainArtist(song.artist);
+  const track = baseTitle(song.title);
+  if (!name || !track || mainArtist(artist) !== name || baseTitle(title) !== track) return 0;
+  return 1 + Number(normalize(title) === normalize(song.title)) +
+    Number(normalize(artist) === normalize(song.artist));
 }
 
 async function fetchItunes(song: Song): Promise<PreviewResult | null> {
@@ -77,7 +64,7 @@ async function fetchItunes(song: Song): Promise<PreviewResult | null> {
           r,
           score: scoreMatch(song, r.trackName!, r.artistName ?? ""),
         }))
-        .filter((x) => x.score >= 30)
+        .filter((x) => x.score > 0)
         .sort((a, b) => b.score - a.score);
 
       if (ranked[0]) {
@@ -121,7 +108,7 @@ async function fetchDeezer(song: Song): Promise<PreviewResult | null> {
           r,
           score: scoreMatch(song, r.title!, r.artist?.name ?? ""),
         }))
-        .filter((x) => x.score >= 30)
+        .filter((x) => x.score > 0)
         .sort((a, b) => b.score - a.score);
 
       if (ranked[0]?.r.preview) {

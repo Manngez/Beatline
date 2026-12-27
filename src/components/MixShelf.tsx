@@ -6,7 +6,7 @@ const KEY = "beatline.mixes.v1";
 const presets: Mix[] = [
   { name: "Hockeykväll", filters: { theme: ["arena"], difficulty: ["level1", "level2"] } },
   { name: "90-talsfest", filters: { decade: ["1990"], theme: ["party", "sing"] } },
-  { name: "Svenska hits", filters: { sweden: ["sw"], difficulty: ["level1"] } },
+  { name: "Svenska hits", filters: { theme: ["sw"], difficulty: ["level1"] } },
 ];
 
 function readMixes(): Mix[] {

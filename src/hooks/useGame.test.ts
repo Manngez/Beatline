@@ -77,7 +77,7 @@ describe("room messages", () => {
     expect(guest.currentSong).toEqual(host.currentSong);
     expect(guest.workingTimeline).toEqual(host.workingTimeline);
     expect(JSON.stringify(guest).length).toBeLessThan(2000);
-    expect(guest.remainingCards).toBeGreaterThan(6800);
+    expect(guest.remainingCards).toBe(308);
     expect(participantState(listeningState({ deck: [] })).remainingCards).toBe(0);
   });
 });

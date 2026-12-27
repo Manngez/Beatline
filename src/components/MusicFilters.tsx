@@ -34,16 +34,16 @@ function ListPicker({selected, counts, onSelect}: {
   }
   return <div className="mix-options list-picker">
     <div className="list-heading">
-      <b>Nya listor</b>
+      <b>Låtlistor</b>
       <button type="button" onClick={toggleFeatured}>
         {allFeatured ? "Avmarkera alla sex" : "Välj alla sex"}
       </button>
     </div>
-    <div role="group" aria-label="Nya listor" className="list-grid">
+    <div role="group" aria-label="Låtlistor" className="list-grid">
       {Object.entries(featuredLists).map(option)}
     </div>
-    <div className="list-heading"><b>Originalmixar</b></div>
-    <div role="group" aria-label="Originalmixar" className="list-grid list-originals">
+    <div className="list-heading"><b>Fler mixar</b></div>
+    <div role="group" aria-label="Fler mixar" className="list-grid list-originals">
       {Object.entries(originalLists).map(option)}
     </div>
     <p>Blanda fritt. En låt som finns i flera listor räknas bara en gång.</p>

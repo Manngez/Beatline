@@ -102,7 +102,9 @@ export function DailyFive({ day, target, leave }: Challenge & { leave: () => voi
   const song = songs[position];
   const finished = position === ROUND_SIZE;
   const score = total(songs, guesses);
-  const { streak, played, best } = stats(log, today());
+  // Count completed earlier days without applying old guesses to new cards.
+  const [previousLog] = useState(() => readLog("beatline.five.v1"));
+  const { streak, played, best } = stats({ ...previousLog, ...log }, today());
   const difference = reveal ? guesses[position] - song.year : 0;
   const challenge = !practice && target !== undefined;
   const isToday = day === today();

@@ -27,6 +27,9 @@ const matchKey = "beatline.local.v1";
 function readMatch(): GameState | undefined {
   try {
     const saved = JSON.parse(sessionStorage.getItem(matchKey) ?? "null");
+    // A v1 music save contains the entire retired deck. History saves remain valid.
+    if (saved?.contentMode !== "history" &&
+        !saved?.players?.[0]?.timeline?.[0]?.id?.startsWith("card-")) return;
     if (saved?.players?.[saved.currentPlayerIndex] && Array.isArray(saved.deck) &&
         Array.isArray(saved.workingTimeline) && Array.isArray(saved.roundCards) &&
         ((saved.phase === "listening" && saved.currentSong) ||
@@ -250,7 +253,7 @@ export default function App() {
           } else setPlayMode(mode);
         }} quickStart={() => {
           setPlayMode("local");
-          startGame(["Spelare 1", "Spelare 2"], true, "mixed");
+          startGame(["Spelare 1", "Spelare 2"], true, "mixed", undefined, "music", "all", { selection: ["hit"] });
         }} />
         : playMode === "local" ? (state.phase === "setup" ? <><button onClick={() => setPlayMode("chooser")} className="fixed left-4 top-4 z-40 rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm">← Spelsätt</button><SetupScreen previous={previous} onStart={startGame} /></> : <GameBoard state={state} onPlace={placeCard} onContinue={continueRound} onBank={bankAndEnd} onSkip={skipSong} onRedrawAudioFail={redrawAudioFail} onReset={() => { setPrevious(state); reset(); }}
           onRematch={() => startGame(state.players.map(p => p.name), state.useTokens, state.category, undefined, state.contentMode, state.historyCategory,state.filters)}

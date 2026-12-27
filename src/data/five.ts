@@ -5,7 +5,7 @@ export const FIRST_YEAR = 1950;
 export const LAST_YEAR = 2026;
 export const ROUND_SIZE = 5;
 export const PERFECT_SCORE = ROUND_SIZE * 100;
-export const LOG_KEY = "beatline.five.v1";
+export const LOG_KEY = "beatline.five.v2";
 const DAY = 86_400_000;
 const stockholm = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit",
@@ -30,24 +30,26 @@ export type Challenge = { day: string; target?: number };
 
 export function parseChallenge(hash: string, current = today()): Challenge | null {
   if (hash === "#dagens") return { day: current };
-  const match = /^#dagens\/(\d{4}-\d\d-\d\d)\/(\d{1,3})$/.exec(hash);
+  const match = /^#dagens\/(?:v2\/)?(\d{4}-\d\d-\d\d)\/(\d{1,3})$/.exec(hash);
   if (!match || !validDay(match[1]) || match[1] > current) return null;
   const target = Number(match[2]);
-  return target <= PERFECT_SCORE && target % 10 === 0 ? { day: match[1], target } : null;
+  if (target > PERFECT_SCORE || target % 10 !== 0) return null;
+  // Old links can open the same date, but their scores were earned on different cards.
+  return hash.startsWith("#dagens/v2/") ? { day: match[1], target } : { day: match[1] };
 }
 
 export function shareText(day: string, score: number, url: string) {
   const link = new URL(url);
   link.search = "";
-  link.hash = "dagens/" + day + "/" + score;
+  link.hash = "dagens/v2/" + day + "/" + score;
   return "Beatline · Dagens fem · " + dateLabel(day) + "\nJag fick " + score +
     " av " + PERFECT_SCORE + " poäng. " +
     (score === PERFECT_SCORE ? "Får du också full pott?" : "Slår du mig?") + "\n" + link.href;
 }
 
-// Keep v1 links stable when more rows are appended to the library.
+// Daily rounds use familiar cards within the range of the year selector.
 const pool = getSongsForCategory("mixed", { difficulty: ["level1"] }).filter(song =>
-  Number(song.id.slice(4)) < 6837 && song.year >= FIRST_YEAR && song.year <= LAST_YEAR &&
+  song.year >= FIRST_YEAR && song.year <= LAST_YEAR &&
   song.title.length <= 45 && song.artist.length <= 36 &&
   !/\b(19|20)\d{2}\b|remaster|\blive\b/i.test(song.title));
 const swedish = pool.filter(song => song.category === "swedish");
@@ -65,7 +67,7 @@ export function makeRound(seed: number, exclude: string[] = []): Song[] {
       !picked.some(p => p.decade === s.decade || p.artist === s.artist || p.title === s.title));
     picked.push(available[index(available.length)]);
   }
-  pick(swedish);
+  pick(swedish.some(s => !exclude.includes(s.id)) ? swedish : pool);
   pick(pool.filter(s => s.year < 1990));
   pick(pool.filter(s => s.year >= 1990 && s.year < 2010));
   pick(pool.filter(s => s.year >= 2010));
@@ -93,9 +95,9 @@ export function total(songs: Song[], guesses: number[]) {
 export type DailyRecord = { guesses: number[]; score?: number };
 export type Log = Record<string, DailyRecord>;
 
-export function readLog(): Log {
+export function readLog(key = LOG_KEY): Log {
   try {
-    const data = JSON.parse(localStorage.getItem(LOG_KEY) || "{}");
+    const data = JSON.parse(localStorage.getItem(key) || "{}");
     const log: Log = {};
     for (const [day, entry] of Object.entries(data)) {
       if (!validDay(day) || !entry || typeof entry !== "object" || !("guesses" in entry)) continue;
