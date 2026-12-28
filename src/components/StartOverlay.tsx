@@ -44,6 +44,7 @@ export function StartOverlay({ choose, quickStart }: { quickStart: () => void; c
           <p><b>Dagens fem</b> visar artist och titel. Gissa utgivningsåret för fem låtar. Du får upp till 100 poäng per låt.</p>
           <p><b>Tidslinjen</b> · Lyssna på låten eller läs händelsen. Välj var den passar bland dina årtal och bekräfta. Samma år går bra på båda sidor.</p>
           <p>Vid rätt svar kan du säkra potten och lämna över turen eller försöka igen. Vid fel förlorar du bara potten.</p>
+          <p><b>Turas om som spelledare</b> går att välja för musik med minst två spelare. Spelledaren startar låten i Spotify och döljer den i Beatline. När turen går vidare blir den som gissade ny spelledare.</p>
           <b>Först till {CARDS_TO_WIN} säkra kort vinner.</b>
         </details>
         </div>

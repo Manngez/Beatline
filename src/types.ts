@@ -31,6 +31,10 @@ export type GamePhase =
   | "game-over";
 
 export interface GameState {
+  rotatingDj?: boolean;
+  djReady?: boolean;
+  /** Private cue sent only to the guest who is presenting this song. */
+  djTrack?: Pick<Song, "title" | "artist">;
   filters?: Record<string, string[]>;
   phase: GamePhase;
   players: Player[];

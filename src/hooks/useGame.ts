@@ -3,6 +3,7 @@ import { getHistoryEvents } from "../data/history";
 import { buildUniqueYearHistoryDeck } from "../data/historyDeck";
 import { getSongsForCategory } from "../data/songs";
 import { musicDeck, readRecent } from "../data/rotation";
+import { turnDj, type DjAction } from "../utils/participantState";
 import {
   CARDS_TO_WIN,
   MAX_TOKENS,
@@ -25,7 +26,8 @@ import {
 export type GamePlayerInput = { id: string; name: string };
 
 export type GameAction =
-  | { type: "START_GAME"; recent?: string[]; players: GamePlayerInput[]; useTokens: boolean; category: SongCategory; contentMode: GameContentMode; historyCategory: HistoryCategory; filters?: GameState["filters"] }
+  | { type: "START_GAME"; recent?: string[]; players: GamePlayerInput[]; useTokens: boolean; category: SongCategory; contentMode: GameContentMode; historyCategory: HistoryCategory; filters?: GameState["filters"]; rotatingDj?: boolean }
+  | DjAction
   | { type: "PLACE_CARD"; slotIndex: number }
   | { type: "CONTINUE_ROUND" }
   | { type: "BANK_AND_END" }
@@ -105,6 +107,7 @@ function startPlayerTurn(players: Player[], playerIndex: number, deck: Song[], u
   }
   return {
     phase: "listening",
+    djReady: false,
     currentPlayerIndex: playerIndex,
     currentSong: drawn.song,
     deck: drawn.deck,
@@ -151,6 +154,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...getInitialState(),
         players,
+        rotatingDj: !!action.rotatingDj && players.length >= 2 && action.contentMode === "music",
         category: action.category,
         filters: action.contentMode === "music" ? action.filters : undefined,
         contentMode: action.contentMode,
@@ -159,8 +163,18 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         useTokens: action.useTokens,
       } as GameState;
     }
+    case "DJ": {
+      // The deck shrinks on every draw, so late commands cannot unlock a later song.
+      if (!turnDj(state) || state.phase !== "listening" || !state.currentSong ||
+          state.djReady || action.remaining !== state.deck.length) return state;
+      if (action.command === "ready") return { ...state, djReady: true };
+      if (!state.deck.length) return state;
+      const drawn = drawSong(state.deck);
+      return { ...state, currentSong: drawn.song, deck: drawn.deck };
+    }
     case "PLACE_CARD": {
       if (state.phase !== "listening" || !state.currentSong) return state;
+      if (turnDj(state) && !state.djReady) return state;
       if (!Number.isInteger(action.slotIndex) || action.slotIndex < 0 || action.slotIndex > state.workingTimeline.length) return state;
       const song = state.currentSong;
       const correct = isValidPlacement(state.workingTimeline, song, action.slotIndex);
@@ -214,6 +228,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         phase: "listening",
+        djReady: false,
         currentSong: drawn.song,
         deck: drawn.deck,
         placementSlot: null,
@@ -242,15 +257,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, players, ...turn, message: state.lastResult === "correct" ? `${player.name} bankade ${state.roundCards.length} kort! ${turn.message ?? ""}` : `${player.name}s runda slut. ${turn.message ?? ""}` } as GameState;
     }
     case "SKIP_SONG": {
+      if (turnDj(state) && !state.djReady) return state;
       const player = state.players[state.currentPlayerIndex];
       if (!player || !state.useTokens || player.tokens < 1 || state.phase !== "listening") return state;
       if (state.deck.length === 0) return { ...state, message: "Inga fler kort att byta till!" };
       const players = state.players.map((item, index) => index === state.currentPlayerIndex ? { ...item, tokens: item.tokens - 1 } : item);
       const drawn = drawSong(state.deck);
-      return { ...state, players, currentSong: drawn.song, deck: drawn.deck, placementSlot: null, message: `${player.name} hoppade över ${contentNoun(state.contentMode)} (1 token).` };
+      return { ...state, players, djReady: false, currentSong: drawn.song, deck: drawn.deck, placementSlot: null, message: `${player.name} hoppade över ${contentNoun(state.contentMode)} (1 token).` };
     }
     case "REDRAW_AUDIO_FAIL": {
-      if (state.contentMode !== "music" || state.phase !== "listening") return state;
+      if (state.contentMode !== "music" || state.phase !== "listening" || turnDj(state)) return state;
       if (state.deck.length === 0) return { ...state, message: "Inga fler kort i leken att byta till!" };
       const drawn = drawSong(state.deck);
       const player = state.players[state.currentPlayerIndex];
@@ -265,8 +281,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
 export function useGame(initial?: GameState) {
   const [state, dispatch] = useReducer(gameReducer, initial, saved => saved ?? getInitialState());
-  const startGame = useCallback((names: string[], useTokens: boolean, category: SongCategory, ids?: string[], contentMode: GameContentMode = "music", historyCategory: HistoryCategory = "all", filters?: GameState["filters"]) => dispatch({
+  const startGame = useCallback((names: string[], useTokens: boolean, category: SongCategory, ids?: string[], contentMode: GameContentMode = "music", historyCategory: HistoryCategory = "all", filters?: GameState["filters"], rotatingDj = false) => dispatch({
     type: "START_GAME",
+    rotatingDj,
     recent: contentMode === "music" ? readRecent() : undefined,
     filters,
     players: names.map((name, index) => ({ id: ids?.[index] ?? `p${index}`, name })),
@@ -282,5 +299,6 @@ export function useGame(initial?: GameState) {
   const redrawAudioFail = useCallback(() => dispatch({ type: "REDRAW_AUDIO_FAIL" }), []);
   const setRemoteState = useCallback((remoteState: GameState) => dispatch({ type: "SET_REMOTE_STATE", state: remoteState }), []);
   const reset = useCallback(() => dispatch({ type: "RESET" }), []);
-  return { state, startGame, placeCard, continueRound, bankAndEnd, skipSong, redrawAudioFail, setRemoteState, reset };
+  const djAction = useCallback((action: DjAction) => dispatch(action), []);
+  return { state, startGame, placeCard, continueRound, bankAndEnd, skipSong, redrawAudioFail, setRemoteState, reset, djAction };
 }

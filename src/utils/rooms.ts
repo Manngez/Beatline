@@ -1,11 +1,12 @@
 import Peer from "peerjs";
 import { RoomLink } from "./roomLink";
 import { relayTicket } from "./roomRelay";
-import { participantState } from "./participantState";
+import { participantState, type DjAction } from "./participantState";
 import type { GameState } from "../types";
 
 export type LobbyPlayer = { id: string; name: string; ready: boolean; isHost: boolean; connected: boolean };
 export type RemoteAction =
+  | DjAction
   | { type: "PLACE_CARD"; slotIndex: number }
   | { type: "CONTINUE_ROUND" }
   | { type: "BANK_AND_END" }
@@ -53,6 +54,8 @@ export function getStoredPlayerId(code: string) {
 }
 function isRemoteAction(value: unknown): value is RemoteAction {
   if (!value || typeof value !== "object" || !("type" in value) || typeof value.type !== "string") return false;
+  if (value.type === "DJ") return "command" in value && (value.command === "ready" || value.command === "redraw")
+    && "remaining" in value && Number.isInteger(value.remaining) && Number(value.remaining) >= 0;
   if (value.type === "PLACE_CARD") return "slotIndex" in value && Number.isInteger(value.slotIndex) && Number(value.slotIndex) >= 0;
   return ACTION_TYPES.has(value.type);
 }
@@ -169,7 +172,7 @@ export function hostRoom(code: string, initial: LobbyPlayer[], events: Events & 
         link.send({ type: "IDENTITY", playerId: id } satisfies NetworkMessage);
         const player = { id, name: name.trim().slice(0, 16), ready: existing?.ready ?? false, isHost: false, connected: true };
         update(existing ? lobby.map(p => p.id === id ? player : p) : [...lobby, player]);
-        link.send({ type: "STATE", state: participantState(events.state()) } satisfies NetworkMessage);
+        link.send({ type: "STATE", state: participantState(events.state(), id) } satisfies NetworkMessage);
         return;
       }
       if (!id || guests.get(id) !== link) return;
@@ -183,7 +186,8 @@ export function hostRoom(code: string, initial: LobbyPlayer[], events: Events & 
 
   return {
     stop,
-    publish: (state: GameState) => broadcast({ type: "STATE", state: participantState(state) }),
+    publish: (state: GameState) => guests.forEach((link, id) =>
+      link.send({ type: "STATE", state: participantState(state, id) } satisfies NetworkMessage)),
     send: (id: string, message: NetworkMessage) => guests.get(id)?.send(message),
   };
 }

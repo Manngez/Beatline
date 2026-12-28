@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { getHistoryCategoryCounts } from "../data/history";
 import { MusicFilters } from "./MusicFilters";
+import { DjOption } from "./DjPanel";
 import { getSongsForCategory, type Filters } from "../data/songs";
 import {
   HISTORY_CATEGORY_META,
@@ -22,6 +23,7 @@ interface SetupScreenProps {
     contentMode?: GameContentMode,
     historyCategory?: HistoryCategory,
     filters?: Filters,
+    rotatingDj?: boolean,
   ) => void;
 }
 
@@ -112,6 +114,7 @@ export function SetupScreen({ onStart, previous }: SetupScreenProps) {
   const [playerCount, setPlayerCount] = useState(previous?.players.length ?? 2);
   const [names, setNames] = useState(previous?.players.map((p,i) => p.name === "Spelare " + (i+1) ? "" : p.name) ?? ["", ""]);
   const [useTokens, setUseTokens] = useState(previous?.useTokens ?? true);
+  const [rotatingDj, setRotatingDj] = useState(previous?.rotatingDj ?? false);
   const [contentMode, setContentMode] = useState<GameContentMode>(previous?.contentMode ?? "music");
   const [filters,setFilters]=useState<Filters>(previous?.filters ?? {});
   const [historyCategory, setHistoryCategory] = useState<HistoryCategory>(previous?.historyCategory ?? "all");
@@ -130,7 +133,7 @@ export function SetupScreen({ onStart, previous }: SetupScreenProps) {
 
   const handleStart = () => {
     playClickSound();
-    onStart(names.slice(0, playerCount).map((name, index) => name.trim() || `Spelare ${index + 1}`), useTokens, "mixed", undefined, contentMode, historyCategory, filters);
+    onStart(names.slice(0, playerCount).map((name, index) => name.trim() || `Spelare ${index + 1}`), useTokens, "mixed", undefined, contentMode, historyCategory, filters, rotatingDj);
   };
 
   const selectedMeta = contentMode === "music" ? {label:"Musik"} : HISTORY_CATEGORY_META[historyCategory];
@@ -167,6 +170,8 @@ export function SetupScreen({ onStart, previous }: SetupScreenProps) {
             </button>
           </div>
 
+          {contentMode === "music" && playerCount > 1 &&
+            <DjOption active={rotatingDj} change={setRotatingDj} />}
           {contentMode === "music" ?
             <MusicFilters value={filters} change={setFilters} count={matches} players={playerCount} /> :
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">

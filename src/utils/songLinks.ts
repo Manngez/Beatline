@@ -3,13 +3,12 @@ import type { Song } from "../types";
 export type SongLinkService = "spotify" | "youtube" | "apple";
 
 export function spotifySearchUrl(song: Song): string {
-  // Search URL opens the track picker in Spotify app/web – same idea as Hitster cards
   const q = encodeURIComponent(`track:${song.title} artist:${song.artist}`);
   return `https://open.spotify.com/search/${q}`;
 }
 
 /** Deep link that prefers the Spotify app on mobile */
-export function spotifyAppUrl(song: Song): string {
+export function spotifyAppUrl(song: Pick<Song, "title" | "artist">): string {
   const q = encodeURIComponent(`${song.title} ${song.artist}`);
   return `https://open.spotify.com/search/${q}`;
 }
@@ -47,7 +46,7 @@ export const LINK_SERVICE_META: Record<
     label: "Spotify",
     emoji: "🟢",
     color: "#1DB954",
-    hint: "Som i riktiga Hitster – skanna och spela i Spotify",
+    hint: "Öppnar en sökning i Spotify. Starta låten där.",
   },
   youtube: {
     label: "YouTube",

@@ -2,6 +2,7 @@ import { MusicPlayer } from "./MusicPlayer";
 import { SongQrCard, type AudioTarget } from "./SongQrCard";
 import { Turn } from "./Turn";
 import type { GameState } from "../types";
+import type { DjAction } from "../utils/participantState";
 interface GameBoardProps {
   state: GameState;
   onPlace: (slot: number) => void;
@@ -14,6 +15,8 @@ interface GameBoardProps {
   audioTarget: AudioTarget;
   onAudioTargetChange: (target: AudioTarget) => void;
   waitingForGuest?: boolean;
+  sharedDevice?: boolean;
+  onDjAction?: (action: DjAction) => void;
   onPlayOnCurrentPlayer?: () => void;
   canPlayOnCurrentPlayer?: boolean;
 }
@@ -28,7 +31,7 @@ function TrophyIcon({ className = "h-20 w-20" }: IconProps) {
 
 
 
-export function GameBoard({ state, onPlace, onContinue, onBank, onSkip, onRedrawAudioFail, onReset, onRematch, audioTarget, onAudioTargetChange, waitingForGuest, onPlayOnCurrentPlayer, canPlayOnCurrentPlayer = false }: GameBoardProps) {
+export function GameBoard({ state, onPlace, onContinue, onBank, onSkip, onRedrawAudioFail, onReset, onRematch, audioTarget, onAudioTargetChange, waitingForGuest, sharedDevice, onDjAction, onPlayOnCurrentPlayer, canPlayOnCurrentPlayer = false }: GameBoardProps) {
   const currentPlayer = state.players[state.currentPlayerIndex];
   const isGameOver = state.phase === "game-over";
   if (isGameOver) {
@@ -46,7 +49,7 @@ export function GameBoard({ state, onPlace, onContinue, onBank, onSkip, onRedraw
   }
 
   const local = audioTarget !== "scan";
-  return <Turn state={state} waitingForGuest={waitingForGuest} onPlace={onPlace} onSkip={onSkip} onBank={onBank} onContinue={onContinue} onReset={onReset}>
+  return <Turn state={state} waitingForGuest={waitingForGuest} sharedDevice={sharedDevice} onDjAction={onDjAction} onPlace={onPlace} onSkip={onSkip} onBank={onBank} onContinue={onContinue} onReset={onReset}>
     {local && <MusicPlayer song={state.currentSong} active autoPlay={false} playLocal
       onRequestNewCard={onRedrawAudioFail} canRequestNewCard={state.deck.length > 0}
       showExternalLinks={audioTarget === "local"} />}

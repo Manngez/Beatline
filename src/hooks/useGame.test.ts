@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { participantState } from "../utils/participantState";
+import { participantState, turnDj } from "../utils/participantState";
 import { getHistoryEvents } from "../data/history";
 import { getSongsForCategory } from "../data/songs";
 import type { GameState, Player, Song } from "../types";
@@ -79,6 +79,74 @@ describe("room messages", () => {
     expect(JSON.stringify(guest).length).toBeLessThan(2000);
     expect(guest.remainingCards).toBeGreaterThanOrEqual(309);
     expect(participantState(listeningState({ deck: [] })).remainingCards).toBe(0);
+  });
+});
+
+describe("rotating music presenter", () => {
+  const start = () => listeningState({
+    rotatingDj: true,
+    deck: [song("next", 2010), song("last", 1980)],
+  });
+  const ready = (s: GameState) => gameReducer(s, { type: "DJ", command: "ready", remaining: s.deck.length });
+
+  it("only sends the title and artist to the presenter, then reveals the result to all", () => {
+    const state = start();
+    expect(turnDj(state)?.id).toBe("stable-b");
+    const cue = participantState(state, "stable-b");
+    expect(cue.currentSong).toBeNull();
+    expect(cue.djTrack).toEqual({ title: "guess", artist: "Test" });
+    for (const id of ["stable-a", "other", undefined]) {
+      expect(JSON.stringify(participantState(state, id))).not.toContain("guess");
+    }
+    const live = ready(state);
+    expect(participantState(live, "stable-b").djTrack).toBeUndefined();
+    const result = gameReducer(live, { type: "PLACE_CARD", slotIndex: 1 });
+    expect(participantState(result, "stable-a").revealedSong).toEqual(state.currentSong);
+  });
+
+  it("blocks early guesses, repeated handovers and late ready messages after a redraw", () => {
+    const state = start();
+    expect(gameReducer(state, { type: "PLACE_CARD", slotIndex: 0 })).toBe(state);
+    expect(gameReducer(state, { type: "SKIP_SONG" })).toBe(state);
+    expect(gameReducer(state, { type: "REDRAW_AUDIO_FAIL" })).toBe(state);
+    const newSong = gameReducer(state, { type: "DJ", command: "redraw", remaining: 2 });
+    expect(newSong.currentSong?.id).toBe("next");
+    expect(newSong.players[0].tokens).toBe(2);
+    expect(gameReducer(newSong, { type: "DJ", command: "ready", remaining: 2 })).toBe(newSong);
+    const live = ready(newSong);
+    expect(ready(live)).toBe(live);
+    const skipped = gameReducer(live, { type: "SKIP_SONG" });
+    expect(skipped.players[0].tokens).toBe(1);
+    expect(skipped.djReady).toBe(false);
+    expect(turnDj(skipped)?.id).toBe("stable-b");
+    expect(gameReducer(skipped, { type: "DJ", command: "redraw", remaining: 0 })).toBe(skipped);
+  });
+
+  it("retains the presenter on a streak and rotates after banking or a miss", () => {
+    const first = gameReducer(ready(start()), { type: "PLACE_CARD", slotIndex: 1 });
+    const bonus = gameReducer(first, { type: "CONTINUE_ROUND" });
+    expect(bonus.djReady).toBe(false);
+    expect(turnDj(bonus)?.id).toBe("stable-b");
+    for (const slotIndex of [0, 2]) {
+      const result = gameReducer(ready(bonus), { type: "PLACE_CARD", slotIndex });
+      const next = gameReducer(result, { type: "BANK_AND_END" });
+      expect(next.players[0].timeline.length).toBe(slotIndex ? 3 : 1);
+      expect(next.currentPlayerIndex).toBe(1);
+      expect(next.djReady).toBe(false);
+      expect(turnDj(next)?.id).toBe("stable-a");
+    }
+  });
+
+  it("enables the option only in multiplayer music", () => {
+    for (const contentMode of ["history", "music"] as const) {
+      for (const count of [1, 2]) {
+        const match = gameReducer(start(), {
+          type: "START_GAME", category: "mixed", players: start().players.slice(0, count),
+          contentMode, historyCategory: "all", rotatingDj: true, useTokens: false,
+        });
+        expect(!!turnDj(match)).toBe(contentMode === "music" && count > 1);
+      }
+    }
   });
 });
 

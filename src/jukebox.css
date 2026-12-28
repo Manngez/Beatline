@@ -216,3 +216,39 @@ main.jb-cabinet .jb-key.quick {background:linear-gradient(#96d7b6,#dcffea 10% 87
 .mix-saved input::placeholder { color:#b3cbc9 }
 .mix-shelf form p { overflow-wrap:anywhere }
 .jb-room .mix-shelf [role=status] { color:#98ffdf }
+
+/* Passing the music controls between players */
+.jb-room .dj-option {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  width:100%; margin-top:12px; text-align:left; border-radius:14px;
+  padding:12px 14px!important; overflow-wrap:anywhere; line-height:1.28;
+}
+.dj-option b {display:block; font-size:16px; font-weight:850}
+.dj-option span span {display:block; margin-top:3px; font-size:13px; font-weight:500}
+.dj-option i {
+  background:#293d3d; color:#fff6da; width:45px; flex:none; text-align:center;
+  border-radius:20px; font:800 14px/30px system-ui; box-shadow:inset 0 2px 3px #0005;
+}
+.dj-option[aria-pressed=true] i {background:#075047; color:#a2ffe6}
+.dj-panel {text-align:center; display:grid; gap:12px; justify-items:stretch; grid-template-columns:minmax(0,1fr)}
+.dj-panel h2 {font:850 22px/1.2 system-ui}
+.dj-panel p {color:#ebead7; font-size:15px; line-height:1.4}
+.dj-panel small {font-size:12px}
+.dj-panel .dj-track {
+  display:flex; gap:14px; align-items:center; text-align:left;
+  background:#fff1ce; color:#183333; padding:16px 12px; border-radius:12px;
+  box-shadow:inset 0 -3px #bc9c66,0 3px 8px #0005;
+}
+.dj-track b {display:block; margin-top:3px; color:#425247; font-size:15px}
+.dj-track i {
+  flex:none; width:clamp(42px,14vw,62px); aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle,#fff 4%,#ab302b 5% 29%,transparent 30%),
+    repeating-radial-gradient(circle,#181c1b 0 2px,#393931 2px 3px);
+  box-shadow:1px 2px 4px #0005;
+}
+.dj-panel .dj-search {
+  display:flex; gap:8px; align-items:center; justify-content:center;
+  min-height:50px; border-radius:12px; border:1px solid #e6be7a;
+  background:#091e20; color:#ffedc5; font-weight:800;
+}
+.dj-search:focus-visible {outline:3px solid #9afde1; outline-offset:3px}

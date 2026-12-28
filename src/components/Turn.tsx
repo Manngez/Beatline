@@ -3,6 +3,8 @@ import { CARDS_TO_WIN, type GameState } from "../types";
 import { playClickSound } from "../utils/sounds";
 import { Timeline } from "./Timeline";
 import { HistoryExplanation } from "./HistoryCard";
+import { DjPanel } from "./DjPanel";
+import { turnDj, type DjAction } from "../utils/participantState";
 
 interface Props {
   state: GameState;
@@ -11,16 +13,19 @@ interface Props {
   onBank: () => void;
   onContinue: () => void;
   waitingForGuest?: boolean;
+  sharedDevice?: boolean;
+  onDjAction?: (action: DjAction) => void;
   onReset?: () => void;
   children?: ReactNode;
 }
 
-export function Turn({ state, waitingForGuest, onPlace, onSkip, onBank, onContinue, onReset, children }: Props) {
+export function Turn({ state, waitingForGuest, sharedDevice = false, onDjAction, onPlace, onSkip, onBank, onContinue, onReset, children }: Props) {
   const { players, currentPlayerIndex, workingTimeline: cards, currentSong, revealedSong, roundCards } = state;
   const player = players[currentPlayerIndex];
   const pot = roundCards.length;
   const cardsLeft = state.remainingCards ?? state.deck.length;
   const history = state.contentMode === "history";
+  const dj = turnDj(state);
   const correct = state.lastResult === "correct";
   const solo = players.length === 1;
   const next = players[(currentPlayerIndex + 1) % players.length];
@@ -29,7 +34,7 @@ export function Turn({ state, waitingForGuest, onPlace, onSkip, onBank, onContin
   useLayoutEffect(() => {
     select(null);
     if (top.current && top.current.getBoundingClientRect().top < 64) window.scrollTo(0, 0);
-  }, [currentSong?.id, currentPlayerIndex, state.phase]);
+  }, [currentSong?.id, currentPlayerIndex, state.phase, cardsLeft, state.djReady]);
   const intervals = Array.from({ length: cards.length + 1 }, (_, i) => {
     if (!cards.length) return "Första kortet";
     if (!i) return "Före " + cards[0].year;
@@ -49,7 +54,7 @@ export function Turn({ state, waitingForGuest, onPlace, onSkip, onBank, onContin
     <header>
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <small>{onReset ? "På tur" : "Din tur"} · {history ? "Historia" : "Musik"}</small>
+          <small>{onReset || waitingForGuest ? "På tur" : "Din tur"} · {history ? "Historia" : "Musik"}</small>
           <h1 className="text-2xl font-black break-words">{player.name}</h1>
         </div>
         {onReset && <button className="px-3 text-sm" onClick={() => {
@@ -65,8 +70,13 @@ export function Turn({ state, waitingForGuest, onPlace, onSkip, onBank, onContin
           (i < player.timeline.length ? "bg-emerald-300" : i < cards.length ? "bg-amber-300" : "bg-white/15")} />)}
       </div>
     </header>
-    {state.phase === "listening" && currentSong && <>
-      {history ? <section className="text-center">
+    {state.phase === "listening" && dj && !state.djReady &&
+      <DjPanel key={cardsLeft} dj={dj.name} guesser={player.name} shared={sharedDevice}
+        track={onDjAction ? state.djTrack ?? currentSong ?? undefined : undefined}
+        remaining={cardsLeft} onAction={onDjAction} />}
+    {state.phase === "listening" && (dj ? state.djReady : currentSong) && <>
+      {dj ? <p className="text-center text-sm text-amber-100">{dj.name} är spelledare · {player.name} gissar</p> :
+      history && currentSong ? <section className="text-center">
         <small>När hände detta?</small>
         <h2 className="text-xl font-bold my-2">{currentSong.icon} {currentSong.title}</h2>
         <p>{currentSong.artist}</p>
@@ -104,6 +114,9 @@ export function Turn({ state, waitingForGuest, onPlace, onSkip, onBank, onContin
       {!correct && <p className="mb-3 text-sm">{lost > 0 ?
         "Du förlorar " + lost + " kort i potten." :
         "Du behåller dina säkra kort."}</p>}
+      {dj && cardsLeft > 0 && !won && <p className="mb-3 text-sm text-amber-100">
+        När turen går vidare spelar {player.name} musik åt {next.name}.
+      </p>}
       {waitingForGuest ? <p role="status">{player.name} fortsätter på sin mobil.</p> : correct ? <>
         <button className="primary" onClick={onBank}>{won ? "Säkra segern" : "Säkra " + pot + " kort" + (solo ? "" : " och lämna över")}</button>
         {!won && cardsLeft > 0 && <button className="mt-2 w-full" onClick={onContinue}>Fortsätt och riskera {pot} kort</button>}
