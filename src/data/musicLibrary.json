@@ -307,5 +307,9 @@
   {"card":306,"title":"Let It Be","artist":"The Beatles","year":1970},
   {"card":307,"title":"When A Man Loves A Woman","artist":"Percy Sledge","year":1966},
   {"card":308,"title":"Firework","artist":"Katy Perry","year":2010},
-  {"card":309,"title":"Cheek to Cheek","artist":"Sahara Hotnights","year":2007}
+  {"card":309,"title":"Cheek to Cheek","artist":"Sahara Hotnights","year":2007},
+  {"card":310,"title":"Sabotage","artist":"Beastie Boys","year":1994},
+  {"card":311,"title":"One","artist":"Metallica","year":1988},
+  {"card":312,"title":"Stairway to Heaven","artist":"Led Zeppelin","year":1971},
+  {"card":313,"title":"In the Ghetto","artist":"Elvis Presley","year":1969}
 ]

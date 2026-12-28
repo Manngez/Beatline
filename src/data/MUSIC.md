@@ -1,6 +1,6 @@
 # Beatlines låtkatalog
 
-Den aktiva katalogen i `musicLibrary.json` innehåller 309 låtar. Varje kort har fyra fält.
+Den aktiva katalogen i `musicLibrary.json` innehåller 313 låtar. Varje kort har fyra fält.
 
 | Fält | Innehåll |
 | --- | --- |
@@ -22,7 +22,7 @@ Stavning, artistuppgifter och årtal har jämförts med utgivningsuppgifter. Utg
 
 ## Urval
 
-Snabbstart använder 183 låtar från **Välkända hits**. I **På en enhet** och **Med mobiler** kan alla 309 kort dras. **Rensa** återställer hela urvalet. Svårighet och genrer är uppskattningar. **Före 1960** samlar de tidigaste årtiondena.
+Snabbstart använder 183 låtar från **Välkända hits**. I **På en enhet** och **Med mobiler** kan alla 313 kort dras. **Rensa** återställer hela urvalet. Svårighet och genrer är uppskattningar. **Före 1960** samlar de tidigaste årtiondena.
 
 I `songTags.ts` finns kortnummer för teman och nivåer. I `songs.ts` kombineras de till låtlistor och filter. Val i samma grupp breddar urvalet. Val i olika grupper begränsar det. Samma kort räknas bara en gång även om det ingår i flera listor.
 

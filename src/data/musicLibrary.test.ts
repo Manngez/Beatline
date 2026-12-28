@@ -36,6 +36,17 @@ describe("Beatline music library", () => {
     expect(matches[0]).toMatchObject({ id: "card-309", year: 2007 });
   });
 
+  it("keeps all six requested tracks exactly once, including existing cards", () => {
+    for (const [title, artist, year] of [
+      ["Sabotage", "Beastie Boys", 1994], ["One", "Metallica", 1988],
+      ["Karma Chameleon", "Culture Club", 1983], ["Stairway to Heaven", "Led Zeppelin", 1971],
+      ["Respect", "Aretha Franklin", 1967], ["In the Ghetto", "Elvis Presley", 1969],
+    ]) {
+      const songs = ALL_SONGS.filter(s => s.title === title && s.artist === artist);
+      expect(songs.map(s => s.year)).toEqual([year]);
+    }
+  });
+
   it("applies spelling fixes and the year of the artist's original release", () => {
     expect(ALL_SONGS).toEqual(expect.arrayContaining([
       expect.objectContaining({ title: "Counting Stars", artist: "OneRepublic", year: 2013 }),
