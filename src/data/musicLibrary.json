@@ -311,5 +311,16 @@
   {"card":310,"title":"Sabotage","artist":"Beastie Boys","year":1994},
   {"card":311,"title":"One","artist":"Metallica","year":1988},
   {"card":312,"title":"Stairway to Heaven","artist":"Led Zeppelin","year":1971},
-  {"card":313,"title":"In the Ghetto","artist":"Elvis Presley","year":1969}
+  {"card":313,"title":"In the Ghetto","artist":"Elvis Presley","year":1969},
+  {"card":314,"title":"White Christmas","artist":"Bing Crosby","year":1942},
+  {"card":315,"title":"La Vie en rose","artist":"Édith Piaf","year":1947},
+  {"card":316,"title":"I Want to Hold Your Hand","artist":"The Beatles","year":1963},
+  {"card":317,"title":"Imagine","artist":"John Lennon","year":1971},
+  {"card":318,"title":"Bohemian Rhapsody","artist":"Queen","year":1975},
+  {"card":319,"title":"Dancing Queen","artist":"ABBA","year":1976},
+  {"card":320,"title":"Billie Jean","artist":"Michael Jackson","year":1982},
+  {"card":321,"title":"Take On Me","artist":"a-ha","year":1985},
+  {"card":322,"title":"Rolling in the Deep","artist":"Adele","year":2010},
+  {"card":323,"title":"Shape of You","artist":"Ed Sheeran","year":2017},
+  {"card":324,"title":"Levitating","artist":"Dua Lipa","year":2020}
 ]
