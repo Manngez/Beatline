@@ -55,6 +55,14 @@ describe("Beatline music library", () => {
     expect(library.length).toBeGreaterThanOrEqual(324);
   });
 
+  it("keeps all ten party tracks in hits and uses the original recording decades", () => {
+    const ids = [227, 325, 326, 327, 328, 329, 330, 45, 331, 190];
+    const hits = getSongsForCategory("mixed", { selection: ["hit"], genre: ["oldies"] });
+    const tracks = hits.filter(s => ids.includes(Number(s.id.slice(5))));
+    expect(tracks).toHaveLength(10);
+    expect(tracks.filter(s => s.year < 1960).map(s => s.title)).toEqual(["Wake Up Little Susie"]);
+  });
+
   it("applies spelling fixes and the year of the artist's original release", () => {
     expect(ALL_SONGS).toEqual(expect.arrayContaining([
       expect.objectContaining({ title: "Counting Stars", artist: "OneRepublic", year: 2013 }),
@@ -103,7 +111,7 @@ describe("Beatline music library", () => {
     expect(combined.length).toBeLessThan(first.length + second.length);
     expect(new Set(combined)).toEqual(new Set([...first,...second]));
     const hits = getSongsForCategory("mixed", { selection:["hit"] });
-    expect(hits.length).toBe(194);
+    expect(hits.length).toBe(201);
     expect(getSongsForCategory("mixed", { difficulty:["level1"] })).toEqual(hits);
     const filters = {selection:["hit"], decade:["1990"]};
     const subset = getSongsForCategory("mixed", {...filters, theme:["sw"]});
