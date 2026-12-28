@@ -83,6 +83,58 @@ describe("Beatline music library", () => {
       ]);
   });
 
+  it("includes the nine identified nineties hip-hop cards once", () => {
+    const tracks = getSongsForCategory("mixed", { genre: ["rap"], decade: ["1990"] });
+    const requested = tracks.filter(s => /^card-(34[3-9]|35[01])$/.test(s.id));
+    expect(requested.map(s => [s.title, s.artist, s.year])).toEqual([
+      [
+        "Jump Around",
+        "House of Pain",
+        1992
+      ],
+      [
+        "No Diggity",
+        "Blackstreet (feat. Dr. Dre & Queen Pen)",
+        1996
+      ],
+      [
+        "Shoop",
+        "Salt-N-Pepa",
+        1993
+      ],
+      [
+        "Dead Presidents",
+        "JAY-Z",
+        1996
+      ],
+      [
+        "Ready or Not",
+        "Fugees",
+        1996
+      ],
+      [
+        "I'll Be Missing You",
+        "Diddy (feat. Faith Evans & 112)",
+        1997
+      ],
+      [
+        "Hypnotize",
+        "The Notorious B.I.G.",
+        1997
+      ],
+      [
+        "Intergalactic",
+        "Beastie Boys",
+        1998
+      ],
+      [
+        "Killing Me Softly With His Song",
+        "Fugees",
+        1996
+      ]
+    ]);
+  });
+
   it("applies spelling fixes and the year of the artist's original release", () => {
     expect(ALL_SONGS).toEqual(expect.arrayContaining([
       expect.objectContaining({ title: "Counting Stars", artist: "OneRepublic", year: 2013 }),
@@ -131,7 +183,7 @@ describe("Beatline music library", () => {
     expect(combined.length).toBeLessThan(first.length + second.length);
     expect(new Set(combined)).toEqual(new Set([...first,...second]));
     const hits = getSongsForCategory("mixed", { selection:["hit"] });
-    expect(hits.length).toBe(213);
+    expect(hits.length).toBe(221);
     expect(getSongsForCategory("mixed", { difficulty:["level1"] })).toEqual(hits);
     const filters = {selection:["hit"], decade:["1990"]};
     const subset = getSongsForCategory("mixed", {...filters, theme:["sw"]});
