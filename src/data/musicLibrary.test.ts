@@ -63,6 +63,15 @@ describe("Beatline music library", () => {
     expect(tracks.filter(s => s.year < 1960).map(s => s.title)).toEqual(["Wake Up Little Susie"]);
   });
 
+  it("includes the nine identified seventies tracks in hits with their recording artists", () => {
+    const ids = [279, 289, 332, 333, 334, 335, 336, 337, 338];
+    const hits = getSongsForCategory("mixed", { selection: ["hit"], decade: ["1970"] });
+    const tracks = hits.filter(s => ids.includes(Number(s.id.slice(5))));
+    expect(tracks).toHaveLength(9);
+    expect(tracks).toContainEqual(expect.objectContaining({ title: "I Will Always Love You", artist: "Dolly Parton", year: 1974 }));
+    expect(tracks).toContainEqual(expect.objectContaining({ title: "Hooked on a Feeling", artist: "Blue Swede & Björn Skifs", year: 1973 }));
+  });
+
   it("applies spelling fixes and the year of the artist's original release", () => {
     expect(ALL_SONGS).toEqual(expect.arrayContaining([
       expect.objectContaining({ title: "Counting Stars", artist: "OneRepublic", year: 2013 }),
@@ -111,7 +120,7 @@ describe("Beatline music library", () => {
     expect(combined.length).toBeLessThan(first.length + second.length);
     expect(new Set(combined)).toEqual(new Set([...first,...second]));
     const hits = getSongsForCategory("mixed", { selection:["hit"] });
-    expect(hits.length).toBe(201);
+    expect(hits.length).toBe(209);
     expect(getSongsForCategory("mixed", { difficulty:["level1"] })).toEqual(hits);
     const filters = {selection:["hit"], decade:["1990"]};
     const subset = getSongsForCategory("mixed", {...filters, theme:["sw"]});

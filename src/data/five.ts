@@ -53,7 +53,7 @@ const allHits = getSongsForCategory("mixed", { difficulty: ["level1"] }).filter(
   song.title.length <= 45 && song.artist.length <= 36 &&
   !/\b(19|20)\d{2}\b|remaster|\blive\b/i.test(song.title));
 // Keep shared rounds stable across the December 2026 catalog update.
-const previousHits = allHits.filter(song => Number(song.id.slice(5)) <= 313);
+const previousHits = allHits.filter(song => song.id !== "card-289" && Number(song.id.slice(5)) <= 313);
 
 export function makeRound(seed: number, exclude: string[] = [], pool = allHits): Song[] {
   const swedish = pool.filter(song => song.category === "swedish");

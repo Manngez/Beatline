@@ -329,5 +329,12 @@
   {"card":328,"title":"Love Me Do","artist":"The Beatles","year":1962},
   {"card":329,"title":"Wake Up Little Susie","artist":"The Everly Brothers","year":1957},
   {"card":330,"title":"The House of the Rising Sun","artist":"The Animals","year":1964},
-  {"card":331,"title":"Brown Eyed Girl","artist":"Van Morrison","year":1967}
+  {"card":331,"title":"Brown Eyed Girl","artist":"Van Morrison","year":1967},
+  {"card":332,"title":"Go Your Own Way","artist":"Fleetwood Mac","year":1976},
+  {"card":333,"title":"I Will Always Love You","artist":"Dolly Parton","year":1974},
+  {"card":334,"title":"Burning Love","artist":"Elvis Presley","year":1972},
+  {"card":335,"title":"Landslide","artist":"Fleetwood Mac","year":1975},
+  {"card":336,"title":"Hooked on a Feeling","artist":"Blue Swede & Björn Skifs","year":1973},
+  {"card":337,"title":"Hold the Line","artist":"Toto","year":1978},
+  {"card":338,"title":"Old Time Rock & Roll","artist":"Bob Seger & The Silver Bullet Band","year":1978}
 ]
