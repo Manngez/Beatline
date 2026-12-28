@@ -72,6 +72,17 @@ describe("Beatline music library", () => {
     expect(tracks).toContainEqual(expect.objectContaining({ title: "Hooked on a Feeling", artist: "Blue Swede & Björn Skifs", year: 1973 }));
   });
 
+  it("includes the four eighties hits with the requested artists and version years", () => {
+    const hits = getSongsForCategory("mixed", { selection: ["hit"], decade: ["1980"] });
+    expect(hits.filter(s => ["card-339","card-340","card-341","card-342"].includes(s.id))
+      .map(s => [s.title, s.artist, s.year])).toEqual([
+        ["Unchain My Heart", "Joe Cocker", 1987],
+        ["She Drives Me Crazy", "Fine Young Cannibals", 1988],
+        ["Don't You (Forget About Me)", "Simple Minds", 1985],
+        ["Red Red Wine", "UB40", 1983],
+      ]);
+  });
+
   it("applies spelling fixes and the year of the artist's original release", () => {
     expect(ALL_SONGS).toEqual(expect.arrayContaining([
       expect.objectContaining({ title: "Counting Stars", artist: "OneRepublic", year: 2013 }),
@@ -120,7 +131,7 @@ describe("Beatline music library", () => {
     expect(combined.length).toBeLessThan(first.length + second.length);
     expect(new Set(combined)).toEqual(new Set([...first,...second]));
     const hits = getSongsForCategory("mixed", { selection:["hit"] });
-    expect(hits.length).toBe(209);
+    expect(hits.length).toBe(213);
     expect(getSongsForCategory("mixed", { difficulty:["level1"] })).toEqual(hits);
     const filters = {selection:["hit"], decade:["1990"]};
     const subset = getSongsForCategory("mixed", {...filters, theme:["sw"]});
