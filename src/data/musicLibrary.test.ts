@@ -135,6 +135,14 @@ describe("Beatline music library", () => {
     ]);
   });
 
+  it("includes both Thin Lizzy singles in seventies rock hits", () => {
+    const rock = getSongsForCategory("rock", { selection: ["hit"], decade: ["1970"], collection: ["rockhits"] });
+    expect(rock.filter(s => s.artist === "Thin Lizzy").map(s => [s.title, s.year])).toEqual([
+      ["Dancing in the Moonlight (It's Caught Me in Its Spotlight)", 1977],
+      ["The Boys Are Back in Town", 1976],
+    ]);
+  });
+
   it("applies spelling fixes and the year of the artist's original release", () => {
     expect(ALL_SONGS).toEqual(expect.arrayContaining([
       expect.objectContaining({ title: "Counting Stars", artist: "OneRepublic", year: 2013 }),
@@ -183,7 +191,7 @@ describe("Beatline music library", () => {
     expect(combined.length).toBeLessThan(first.length + second.length);
     expect(new Set(combined)).toEqual(new Set([...first,...second]));
     const hits = getSongsForCategory("mixed", { selection:["hit"] });
-    expect(hits.length).toBe(221);
+    expect(hits.length).toBe(223);
     expect(getSongsForCategory("mixed", { difficulty:["level1"] })).toEqual(hits);
     const filters = {selection:["hit"], decade:["1990"]};
     const subset = getSongsForCategory("mixed", {...filters, theme:["sw"]});

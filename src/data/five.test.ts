@@ -35,6 +35,7 @@ describe("Dagens fem", () => {
     }
     // A shared link must still draw the same cards after catalog additions.
     expect(dailyRound(day).map(s => s.id)).toEqual(["card-18", "card-149", "card-150", "card-23", "card-213"]);
+    expect(dailyRound("2026-12-29").map(s => s.id)).toEqual(["card-319", "card-171", "card-290", "card-201", "card-137"]);
     expect(dailyRound(day)).not.toEqual(dailyRound("2026-12-27"));
   });
   it("does not reuse today's cards for practice", () => {

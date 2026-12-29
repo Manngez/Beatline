@@ -117,6 +117,30 @@ main.jb-cabinet .jb-key.daily b {
 .five-song small { display:block; font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:.16em; color:#96412b }
 .five-song h2 { font-size:clamp(20px,5.6vw,27px); font-weight:950; letter-spacing:-.03em; line-height:1.12; margin:4px 0 }
 .five .five-song p { margin:0; color:#374b44; font-size:16px; line-height:1.2; font-weight:650 }
+.five-listen {
+  display:flex; gap:12px; align-items:center; min-height:54px;
+  margin-top:12px; padding:8px 14px; border-radius:12px;
+  background:linear-gradient(#143a35,#082521); color:#a0ffe0;
+  border:1px solid #65beaa; box-shadow:inset 0 1px #e6fff533,0 3px #051b1c;
+  text-align:left; text-decoration:none; touch-action:manipulation;
+}
+.five-listen span { flex:1; line-height:1.2 }
+.five-listen b { font-size:16px; font-weight:850 }
+.five-listen small { display:block; font-size:12px; margin-top:2px; color:#e4efe5 }
+.five-listen svg { flex:none }
+.five-listen:hover { border-color:#c3ffe8 }
+.five-listen:active { transform:translateY(2px); box-shadow:none }
+.five-listen:focus-visible { outline:3px solid #9af9d8; outline-offset:3px }
+.five-audio audio { display:block; width:100%; min-width:0; margin-top:12px; color-scheme:dark }
+.five-audio details { margin:2px auto -10px; font-size:13px }
+.five-audio summary { padding:11px 0; cursor:pointer; color:#d5e6db; width:fit-content; margin:auto }
+.five-audio details[open] { background:#091e21; border-radius:12px; padding:0 12px 12px; margin:8px 0 0 }
+.five-audio details p { margin:0 0 8px }
+.five-audio input { display:block; max-width:100%; margin:0 auto 8px }
+.five-audio input::file-selector-button {
+  border-radius:8px; background:#fff1cd; color:#14332e;
+  padding:12px; margin-right:6px; font-weight:800; cursor:pointer;
+}
 .five h3 { margin:18px 0 10px; font-size:19px; font-weight:800 }
 .five-tuner {
   padding:12px 10px 0;
@@ -187,6 +211,7 @@ main.jb-cabinet .jb-key.daily b {
 .five-actions { display:grid; grid-template-columns:auto auto; gap:10px; margin-top:14px; font-size:14px }
 .five-actions button { padding:6px }
 @media (max-width:370px) {
+  .five-listen { gap:8px; padding:7px 10px }
   .five-top span { font-size:11px; letter-spacing:.08em }
   .five-top b { font-size:12px }
   .five .five-song { padding-inline:8px; gap:8px }
@@ -196,6 +221,7 @@ main.jb-cabinet .jb-key.daily b {
   .five-actions { font-size:13px }
 }
 @media (max-height:730px) {
+  .five-listen { margin-top:9px; min-height:46px; padding-block:5px }
   .five-top { margin-bottom:8px }
   .five-inner { padding:12px }
   .five-song { min-height:94px; padding-block:11px }
@@ -206,4 +232,8 @@ main.jb-cabinet .jb-key.daily b {
   .five-tuner { padding-top:6px }
   .five button.primary { min-height:48px; margin-top:10px }
   .five-case .jb-grille { padding:6px }
+}
+@media (max-height:610px) {
+  .five-tuner + p { display:none }
+  .five-audio summary { padding-block:8px }
 }

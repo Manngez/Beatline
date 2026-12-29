@@ -5,10 +5,23 @@ import {
   type Challenge, type DailyRecord,
 } from "../data/five";
 import type { Song } from "../types";
+import { DailyListen } from "./DailyListen";
 import "./daily.css";
 
 const decades = Array.from({ length: 8 }, (_, i) => FIRST_YEAR + 10 * i);
 const offset = (year: number) => (year - FIRST_YEAR) * 100 / (LAST_YEAR - FIRST_YEAR) + "%";
+const dialKey = "beatline.five.dial.v1";
+
+// The OS may unload this tab when the player opens Spotify. A pending
+// year belongs to a single question and must never count as a guess.
+function savedYear(day: string, song?: Song): number {
+  try {
+    const dial = JSON.parse(sessionStorage.getItem(dialKey) ?? "null");
+    if (song && dial?.day === day && dial.song === song.id && Number.isInteger(dial.year)
+      && dial.year >= FIRST_YEAR && dial.year <= LAST_YEAR) return dial.year;
+  } catch { /* Storage is optional. */ }
+  return 1990;
+}
 
 function Tuner({ year, tune }: { year: number; tune: (year: number) => void }) {
   return <div className="five-tuner">
@@ -95,7 +108,7 @@ export function DailyFive({ day, target, leave }: Challenge & { leave: () => voi
   const [guesses, setGuesses] = useState<number[]>(() => log[day]?.guesses ?? []);
   const [practice, setPractice] = useState(false);
   const [reveal, setReveal] = useState(false);
-  const [year, setYear] = useState(1990);
+  const [year, setYear] = useState(() => savedYear(day, songs[guesses.length]));
   const [saveError, setSaveError] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const position = guesses.length - (reveal ? 1 : 0);
@@ -108,6 +121,13 @@ export function DailyFive({ day, target, leave }: Challenge & { leave: () => voi
   const difference = reveal ? guesses[position] - song.year : 0;
   const challenge = !practice && target !== undefined;
   const isToday = day === today();
+
+  useEffect(() => {
+    if (practice || reveal || !song) return;
+    try {
+      sessionStorage.setItem(dialKey, JSON.stringify({ day, song: song.id, year }));
+    } catch { /* The tuner still works without session storage. */ }
+  }, [day, song, year, practice, reveal]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -185,6 +205,7 @@ export function DailyFive({ day, target, leave }: Challenge & { leave: () => voi
                 className={i < guesses.length ? "lit" : i === position ? "now" : ""} />)}
             </div>
             <RecordLabel song={song} number={position + 1} />
+            <DailyListen song={song} songs={songs} />
             {!reveal ? <>
               <h3>Vilket år kom låten?</h3>
               <Tuner year={year} tune={setYear} />

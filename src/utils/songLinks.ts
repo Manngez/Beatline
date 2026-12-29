@@ -9,7 +9,8 @@ export function spotifySearchUrl(song: Song): string {
 
 /** Deep link that prefers the Spotify app on mobile */
 export function spotifyAppUrl(song: Pick<Song, "title" | "artist">): string {
-  const q = encodeURIComponent(`${song.title} ${song.artist}`);
+  const title = song.title.length > 45 ? song.title.split(" (")[0] : song.title;
+  const q = encodeURIComponent(`${title} ${song.artist}`);
   return `https://open.spotify.com/search/${q}`;
 }
 

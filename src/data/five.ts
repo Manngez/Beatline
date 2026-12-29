@@ -50,10 +50,11 @@ export function shareText(day: string, score: number, url: string) {
 // Daily rounds use familiar cards within the range of the year selector.
 const allHits = getSongsForCategory("mixed", { difficulty: ["level1"] }).filter(song =>
   song.year >= FIRST_YEAR && song.year <= LAST_YEAR &&
-  song.title.length <= 45 && song.artist.length <= 36 &&
+  song.title.split(" (")[0].length <= 45 && song.artist.length <= 36 &&
   !/\b(19|20)\d{2}\b|remaster|\blive\b/i.test(song.title));
-// Keep shared rounds stable across the December 2026 catalog update.
-const previousHits = allHits.filter(song => song.id !== "card-289" && Number(song.id.slice(5)) <= 313);
+// Preserve in-progress scores and previously shared rounds when the catalog grows.
+const dec29Hits = allHits.filter(song => Number(song.id.slice(5)) <= 351 && song.title.length <= 45);
+const previousHits = dec29Hits.filter(song => song.id !== "card-289" && Number(song.id.slice(5)) <= 313);
 
 export function makeRound(seed: number, exclude: string[] = [], pool = allHits): Song[] {
   const swedish = pool.filter(song => song.category === "swedish");
@@ -83,7 +84,8 @@ export function makeRound(seed: number, exclude: string[] = [], pool = allHits):
 
 export function dailyRound(day: string) {
   const dayNumber = Math.floor(Date.parse(day) / DAY);
-  return makeRound(Math.imul(dayNumber, 2654435761), [], day < "2026-12-29" ? previousHits : allHits);
+  const pool = day < "2026-12-29" ? previousHits : day === "2026-12-29" ? dec29Hits : allHits;
+  return makeRound(Math.imul(dayNumber, 2654435761), [], pool);
 }
 
 export function points(year: number, guess: number) {
