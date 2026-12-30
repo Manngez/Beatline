@@ -1,8 +1,8 @@
-import { memo, useEffect, useId, useState, type RefObject } from "react";
+import { memo, useId } from "react";
+import { useDeckTime, type DeckClockProps } from "./useDeckTime";
 import "./winamp.css";
 
-type AudioRef = RefObject<HTMLAudioElement | null>;
-type Props = { playing: boolean; motion: boolean; side: number; audioRef?: AudioRef };
+type Props = DeckClockProps & { side: number };
 
 const lime = "#39ff43";
 const bands = ["60", "170", "310", "600", "1K", "3K", "6K", "12K", "14K", "16K"];
@@ -13,33 +13,8 @@ const strokes = [
   "M14 24H2L4 21H12Z", "M1 23V13L4 14V20Z", "M1 11V1L4 4V10Z", "M2 12L4 10.5H12L14 12L12 13.5H4Z",
 ];
 
-function Clock({ playing, motion, audioRef }: Omit<Props, "side">) {
-  const [time, setTime] = useState({ seconds: 0, fraction: 0 });
-  useEffect(() => {
-    // Read the existing element only. The silent home screen has its own demo clock.
-    if (!audioRef) {
-      if (!motion || !playing) return;
-      const timer = window.setInterval(() => setTime(prev => {
-        const seconds = (prev.seconds + 1) % 220;
-        return { seconds, fraction: seconds / 220 };
-      }), 1000);
-      return () => clearInterval(timer);
-    }
-    const audio = audioRef.current;
-    if (!audio) return;
-    const update = () => {
-      const t = audio.ended ? 0 : audio.currentTime;
-      setTime({ seconds: Math.floor(t), fraction: audio.duration ? t / audio.duration : 0 });
-    };
-    update();
-    audio.addEventListener("timeupdate", update);
-    audio.addEventListener("ended", update);
-    return () => {
-      audio.removeEventListener("timeupdate", update);
-      audio.removeEventListener("ended", update);
-    };
-  }, [audioRef, playing, motion]);
-
+function Clock({ playing, motion, audioRef }: DeckClockProps) {
+  const time = useDeckTime({playing, motion, audioRef});
   const digits = [Math.floor(time.seconds/600)%10, Math.floor(time.seconds/60)%10, Math.floor(time.seconds/10)%6, time.seconds%10];
   return <g fill={lime} className="wa-clock">
     {digits.map((digit,i) => <g key={i} transform={`translate(${42+i*18+(i>1?6:0)} 27)`}>

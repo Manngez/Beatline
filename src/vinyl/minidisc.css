@@ -1,0 +1,28 @@
+.md-unit {
+  position:relative;display:block;width:100%;aspect-ratio:3/2;
+  perspective:270cqw;perspective-origin:38% 42%;isolation:isolate;
+}
+.md-console,.md-door,.md-cover {display:block;position:absolute;inset:0;width:100%;height:100%}
+.md-console {filter:drop-shadow(0 1cqw .6cqw #03080ac9) drop-shadow(0 1.6cqw 1.5cqw #04131977)}
+/* Hinge at y=420. The carrier and glass tilt together in the same 900×600 space. */
+.md-door {transform-origin:38% 70%;transform-style:preserve-3d}
+.md-card {position:absolute;width:40%;height:auto;left:17.8889%;top:9.5%;transform:translateZ(.2cqw)}
+.md-cover {transform:translateZ(.5cqw)}
+.md-loading .md-door {animation:md-hinge 3.2s ease-in-out both}
+.md-loading .md-card {animation:md-insert 3.2s ease-in-out both}
+.md-loading .md-readout {animation:md-power 3.2s ease-out both}
+.md-rotor {transform-origin:0 0;animation:md-spin 3.6s linear infinite paused}
+.media-picker[data-running=true] .md-unit:not(.md-loading) .md-rotor {animation-play-state:running}
+.media-picker[data-running=true] .md-unit:not(.md-loading) .md-level {animation:md-meter 720ms steps(2) infinite}
+@keyframes md-hinge {
+  0%,6%,92%,100% {transform:rotateX(0)}
+  30%,71% {transform:rotateX(-62deg)}
+}
+@keyframes md-insert {
+  0%,28% {opacity:0;transform:translate3d(3%,-102%,.2cqw) rotate(4deg)}
+  39%,45% {opacity:1;transform:translate3d(0,-96%,.2cqw)}
+  68%,100% {opacity:1;transform:translateZ(.2cqw)}
+}
+@keyframes md-power {0%,91% {opacity:0} 100% {opacity:1}}
+@keyframes md-spin {to {transform:rotate(360deg)}}
+@keyframes md-meter {0%,58% {opacity:1} 60%,100% {opacity:.14}}

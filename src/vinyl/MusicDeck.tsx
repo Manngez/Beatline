@@ -5,6 +5,7 @@ import { formats, names, readFormat, saveFormat, stepFormat, swipeStep, type For
 import { Turntable, motionEnabled } from "./Turntable";
 import { Stereo } from "./Stereo";
 import { Winamp } from "./Winamp";
+import { MiniDisc } from "./MiniDisc";
 import "./media.css";
 
 interface Props {
@@ -27,7 +28,7 @@ export const MusicDeck = memo(function MusicDeck({
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const moved = useRef(false);
 
-  const canReload = motion && (format === "cd" || format === "cassette");
+  const canReload = motion && (format === "cd" || format === "cassette" || format === "minidisc");
 
   function choose(next: Format, direction: number) {
     if (format === next) {
@@ -83,13 +84,23 @@ export const MusicDeck = memo(function MusicDeck({
   }
 
   const running = playing && motion;
-  const content = format === "vinyl"
-    ? <Turntable track={track} side={side} playing={playing} motion={motion} stylusSound={!!toggle && !controlsAudio} />
-    : format === "winamp"
-    ? <Winamp key={track} side={side} playing={playing} motion={motion} audioRef={audioRef} />
-    : <Stereo key={format + ":" + track + ":" + motion + ":" + reload} format={format} side={side} motion={motion} playing={playing}/>;
+  const loadKey = [format, track, motion, reload].join(":");
+  const playerProps = { side, playing, motion };
+  function renderPlayer() {
+    switch (format) {
+      case "vinyl":
+        return <Turntable {...playerProps} track={track} stylusSound={!!toggle && !controlsAudio}/>;
+      case "winamp":
+        return <Winamp {...playerProps} key={track} audioRef={audioRef}/>;
+      case "minidisc":
+        return <MiniDisc {...playerProps} key={loadKey} audioRef={audioRef}/>;
+      default:
+        return <Stereo {...playerProps} key={loadKey} format={format}/>;
+    }
+  }
+  const content = renderPlayer();
   const label = controlsAudio ? (playing ? "Pausa låten" : "Spela låten")
-    : (running ? "Pausa " : "Sätt fart på ") + {vinyl:"skivspelaren",cassette:"kassettspelaren",cd:"CD-spelaren",winamp:"Winamp"}[format];
+    : (running ? "Pausa " : "Sätt fart på ") + {vinyl:"skivspelaren",cassette:"kassettspelaren",cd:"CD-spelaren",winamp:"Winamp",minidisc:"MiniDisc-spelaren"}[format];
 
   return <div className="media-picker" role="group" aria-label="Välj musikformat"
     data-format={format} data-running={running}
