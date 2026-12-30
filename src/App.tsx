@@ -261,7 +261,7 @@ export default function App() {
 
   if (challenge && role === "offline") {
     return <div className="jb-room min-h-screen">
-      <DailyFive key={challenge.mix ?? challenge.day} {...challenge} files={musicFiles} setFiles={setMusicFiles} leave={() => {
+      <DailyFive key={challenge.invite?.id ?? challenge.mix ?? challenge.day} {...challenge} files={musicFiles} setFiles={setMusicFiles} leave={() => {
         if (history.state?.fromBeatline) history.back();
         else {
           history.replaceState(null, "", location.pathname + location.search);

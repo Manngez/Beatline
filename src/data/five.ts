@@ -1,3 +1,4 @@
+import { invitePart, readInvite, type Invite } from "./invites";
 import type { Song } from "../types";
 import { getSongsForCategory, shuffleDeck } from "./songs";
 
@@ -60,12 +61,19 @@ export function readMix(mix: Mix) {
   } catch { /* Fall back to a new mix. */ }
 }
 
-export type Challenge = { day: string; target?: number; mix?: Mix };
+export type Challenge = { day: string; target?: number; invite?: Invite; mix?: Mix };
 
 export function parseChallenge(hash: string, current = today()): Challenge | null {
   if (hash === "#dagens") return { day: current };
   const mix = mixKeys.find(key => hash === "#mix/" + key);
   if (mix) return { day: current, mix };
+  if (hash.startsWith("#dagens/v3/")) {
+    const [, , day, score, ...rest] = hash.split("/");
+    const invite = readInvite(rest.join("/"));
+    if (!invite || !validDay(day) || day > current || !/^\d{1,3}$/.test(score)) return null;
+    const target = Number(score);
+    return target <= PERFECT_SCORE && target % 10 === 0 ? {day, target, invite} : null;
+  }
   const match = /^#dagens\/(?:v2\/)?(\d{4}-\d\d-\d\d)\/(\d{1,3})$/.exec(hash);
   if (!match || !validDay(match[1]) || match[1] > current) return null;
   const target = Number(match[2]);
@@ -74,11 +82,12 @@ export function parseChallenge(hash: string, current = today()): Challenge | nul
   return hash.startsWith("#dagens/v2/") ? { day: match[1], target } : { day: match[1] };
 }
 
-export function shareText(day: string, score: number, url: string) {
+export function shareText(day: string, score: number, url: string, invite?: Invite) {
   const link = new URL(url);
   link.search = "";
-  link.hash = "dagens/v2/" + day + "/" + score;
-  return "Beatline · Dagens fem · " + dateLabel(day) + "\nJag fick " + score +
+  link.hash = invite ? "dagens/v3/" + day + "/" + score + "/" + invitePart(invite) : "dagens/v2/" + day + "/" + score;
+  const intro = invite?.nick ? invite.nick + " utmanar dig!\n" : "";
+  return intro + "Beatline · Dagens fem · " + dateLabel(day) + "\nJag fick " + score +
     " av " + PERFECT_SCORE + " poäng. " +
     (score === PERFECT_SCORE ? "Får du också full pott?" : "Slår du mig?") + "\n" + link.href;
 }

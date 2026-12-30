@@ -48,3 +48,13 @@
 @media(max-width:849px) {
   .vinyl.playing:has(#finish) .machine {width:min(75%,26svh)}
 }
+
+.vinyl .duel{margin:16px auto 8px;max-width:31rem;border-top:1px solid #fff2ca35;padding-top:14px}
+.vinyl .duel-alias{display:block;color:var(--gold);font:700 1rem/1.4 DM,sans-serif;text-align:left}
+.vinyl .duel-alias span{font-weight:400;color:var(--light)}
+.vinyl .duel-alias input{box-sizing:border-box;display:block;width:100%;margin:6px auto 10px;padding:12px;border:1px solid #ffeecc77;background:#102d29;color:#fff4d9;border-radius:8px;font:400 1rem/1.3 DM,sans-serif}
+.vinyl .duel-alias input::placeholder{color:#d7ded8}
+.vinyl .duel p,.vinyl #finish .duel p{color:var(--light);font:400 .93rem/1.4 DM,sans-serif;margin:8px 0}
+.vinyl .duel .v-text{display:block;margin:4px auto;min-height:44px}
+.vinyl .duel .v-key,.vinyl button.duel-menu{display:block;width:100%;margin:14px auto 6px}
+.vinyl button.duel-menu{background:#ffcf80;color:#30220f}
