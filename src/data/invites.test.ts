@@ -25,3 +25,16 @@ it("sends no untracked events and sends only the outgoing alias with a new link"
   const body=JSON.parse(fetch.mock.calls[0][1].body);
   expect(body).toEqual({day,actor:expect.stringMatching(/^[0-9a-f]{32}$/),event:"copy",id:invite.id,nick:"Anna",parent:"b".repeat(32)});
 });
+it("links a reply and its onward shares without an identifier across unrelated challenges",async()=>{
+  const post=vi.fn().mockResolvedValue({ok:true});
+  vi.stubGlobal("fetch",post);
+  vi.stubGlobal("localStorage",undefined);
+  const incoming={...invite,id:"1".repeat(32)};
+  await publishStep("start",day,incoming,"");
+  await publishStep("finish",day,incoming,"");
+  await publishStep("copy",day,{...invite,id:"2".repeat(32)},"",incoming.id);
+  await publishStep("start",day,{...invite,id:"3".repeat(32)},"");
+  const [start,end,forward,other]=post.mock.calls.map(call=>JSON.parse(call[1].body).actor);
+  expect([end,forward]).toEqual([start,start]);
+  expect(other).not.toEqual(start);
+});

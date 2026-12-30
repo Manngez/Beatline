@@ -1,6 +1,7 @@
 import { DjOption } from "./components/DjPanel";
 import { turnDj, type DjAction } from "./utils/participantState";
 import { DailyFive } from "./components/DailyFive";
+import { reportMatch } from "./data/spread";
 import { parseChallenge } from "./data/five";
 import type { RoomLink } from "./utils/roomLink";
 import { getStoredPlayerId, hostRoom, joinHost, normalizeRoomCode, type LobbyPlayer, type NetworkMessage, type RemoteAction } from "./utils/rooms";
@@ -62,6 +63,13 @@ export default function App() {
   }, [playMode, state]);
   const [audioTarget, setAudioTarget] = useState<AudioTarget>("both");
   const [role, setRole] = useState<OnlineRole>("offline");
+  // A restored match already started. Only the host reports room transitions.
+  const lastPhase = useRef(state.phase);
+  useEffect(() => {
+    const previous = lastPhase.current;
+    lastPhase.current = state.phase;
+    void reportMatch(previous, state.phase, state.players.length, role === "guest");
+  }, [state.phase, state.players.length, role]);
   useEffect(() => {
     if (role !== "guest" && state.contentMode === "music" && state.players.length &&
         state.players.every(player => player.timeline.length === 1)) {

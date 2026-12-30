@@ -103,6 +103,7 @@ export function Vinyl({ children, leave, track = "intro", side = 0, finished = f
         <p>Rätt år ger 100 poäng. Varje år du missar kostar 10 poäng. Du får som lägst noll.</p>
         <p>Utan en vald ljudfil styr spelaren bara animationen.</p>
       </details>
+      <p>Beatline räknar automatiskt starter och avslut i matcher och Dagens fem. För matcher räknas också antalet deltagare. Matchernas spelarnamn skickas inte till räknaren.</p>
       <p>Svep åt sidan på spelaren för att växla mellan vinyl, kassett, CD, Winamp och MiniDisc. Du kan också välja med prickarna. Tryck på samma prick igen för att se CD:n, kassetten eller MiniDisc-skivan matas in på nytt.</p>
       <label className="check"><input type="checkbox" checked={sound} onChange={switchSound}/>Ljudeffekter</label>
       <label className="check"><input type="checkbox" checked={motion} onChange={e => switchMotion(e.target.checked)}/>Animationer</label>

@@ -1,5 +1,5 @@
 import { randomCode, nickname, publishStep, type Invite } from "../data/invites";
-import { enabled, report, setCounting } from "../data/spread";
+import { report } from "../data/spread";
 import { useEffect, useRef, useState } from "react";
 import {
   dailyRound, dateLabel, FIRST_YEAR, LAST_YEAR, LOG_KEY, makeRound,
@@ -47,10 +47,10 @@ function ResultShare({ day, score, name, change, parent }: {
       if(!ok && sequence.current===n)setMessage(label+" Status kunde inte sparas.");
     });
   }
-  async function share(tracked:boolean) {
+  async function share() {
     sequence.current++;
     setManual(undefined); setMessage("");
-    const invite={id:randomCode(), nick:nickname(name), tracked};
+    const invite={id:randomCode(), nick:nickname(name), tracked:true};
     const text=shareText(day,score,location.href,invite);
     if(navigator.share){
       try { await navigator.share({text}); sent(invite,"share"); return; }
@@ -61,9 +61,8 @@ function ResultShare({ day, score, name, change, parent }: {
   }
   return <div className="duel">
     <Alias name={name} change={change}/>
-    <p>Smeknamnet syns i länken. Med status ser Beatlines administratör smeknamn och hur länken sprids i 30 dagar.</p>
-    <button className="v-key primary five-share" onClick={()=>share(true)}>Utmana med status</button>
-    <button className="v-text" onClick={()=>share(false)}>Dela utan status</button>
+    <p>Smeknamnet syns i länken. Beatlines administratör kan se smeknamn och följa länkens spridning i 30 dagar.</p>
+    <button className="v-key primary five-share" onClick={share}>Utmana en vän</button>
     <p role="status">{message || "Varje delning ger en ny länk."}</p>
     {manual && <textarea readOnly aria-label="Kopiera utmaning" rows={5}
       onFocus={e=>e.target.select()} onCopy={e=>{
@@ -91,10 +90,9 @@ function Results({ songs, guesses, score }: { songs: Song[]; guesses: number[]; 
 
 export function DailyFive({ day, target, invite, mix, leave, files, setFiles }: Challenge & LibraryProps & { leave: () => void }) {
   const [name,setName] = useState("");
-  const [accepted,setAccepted] = useState<boolean | null>(null);
+  const [accepted,setAccepted] = useState(false);
   const [replyName,setReplyName] = useState("");
   const [statusError,setStatusError] = useState(false);
-  const [counting, setLocalCounting] = useState(enabled);
   const [log, setLog] = useState(readLog);
   const [custom] = useState(() => mix ? readMix(mix) : undefined);
   const [songs, setSongs] = useState(() => mix ? custom?.songs ?? mixRound(mix) : dailyRound(day));
@@ -155,10 +153,10 @@ export function DailyFive({ day, target, invite, mix, leave, files, setFiles }: 
     if(!invite?.tracked)return;
     void publishStep(action,day,invite,alias).then(ok=>{ if(!ok)setStatusError(true); });
   }
-  function accept(withStatus:boolean) {
+  function accept() {
     const nick=nickname(name);
-    setAccepted(withStatus);setReplyName(nick);setName(nick);
-    if(withStatus && guesses.length)respond(guesses.length===ROUND_SIZE?"finish":"start",nick);
+    setAccepted(true);setReplyName(nick);setName(nick);
+    if(guesses.length)respond(guesses.length===ROUND_SIZE?"finish":"start",nick);
   }
 
   function submit() {
@@ -167,7 +165,7 @@ export function DailyFive({ day, target, invite, mix, leave, files, setFiles }: 
     setGuesses(updated);
     setReveal(true);
     if (practice) return;
-    report(day, updated.length);
+    void report(updated.length);
     if(accepted && (updated.length===1 || updated.length===ROUND_SIZE))
       respond(updated.length===1?"start":"finish");
     const record: DailyRecord = { guesses: updated };
@@ -203,11 +201,10 @@ export function DailyFive({ day, target, invite, mix, leave, files, setFiles }: 
           (invite?.nick || "Din vän") + " vann med " + (target - score) + " poäng."}
     </p>}
     {statusError && <p role="status">Status kunde inte uppdateras. Du kan spela ändå.</p>}
-    {challenge && invite?.tracked && accepted===null ? <div className="duel">
+    {challenge && invite?.tracked && !accepted ? <div className="duel">
       <Alias name={name} change={setName}/>
-      <p>{finished?"Du har redan spelat den här omgången. ":""}Med status kan Beatlines administratör se ditt smeknamn, spelstatus och om du går vidare till menyn eller delar vidare. Visas i 30 dagar.</p>
-      <button className="v-key primary" onClick={()=>accept(true)}>{finished?"Visa resultat med status":"Anta med status"}</button>
-      <button className="v-text" onClick={()=>accept(false)}>{finished?"Visa utan status":"Spela utan status"}</button>
+      <p>{finished?"Du har redan spelat den här omgången. ":""}När du antar utmaningen kan Beatlines administratör se ditt eventuella smeknamn, spelstatus och om du delar vidare eller går till menyn. Uppgifterna visas i 30 dagar.</p>
+      <button className="v-key primary" onClick={accept}>{finished?"Visa resultat":"Anta utmaningen"}</button>
     </div> : !finished ? <div id="game" className={reveal ? "answer" : ""}>
       <div className="info five-banner">
         <span>Låt {position + 1} av {ROUND_SIZE}</span>
@@ -252,14 +249,7 @@ export function DailyFive({ day, target, invite, mix, leave, files, setFiles }: 
       </dl> : <p>{practice ? "Träning påverkar inte ditt dagsresultat." :
         isToday ? "Du kan spela klart ändå." : "Tidigare utmaningar påverkar inte din statistik."}</p>}
     </div>}
-    {!practice && <details style={{fontSize:"0.9rem",lineHeight:1.45,marginTop:"1rem"}}>
-      <summary style={{cursor:"pointer"}}>Frivillig spelstatistik{counting ? " · På" : " · Av"}</summary>
-      <p>Hjälp oss räkna spelare och omgångar. Om du vill sparar vi en slumpkod i den här webbläsaren.
-        Koden, utmaningens datum och uppgift om start eller avslut skickas till Beatlines räknare.
-        Du kan stänga av när som helst. Då tas koden bort här och tidigare statistik finns kvar.</p>
-      <label className="check"><input type="checkbox" checked={counting}
-        onChange={event => setLocalCounting(setCounting(event.target.checked))}/> Räkna mina spel</label>
-    </details>}
+    {!practice && <p className="five-target">Beatline räknar automatiskt startade och avslutade omgångar.</p>}
     {saveError && <p role="alert">Webbläsaren kan inte spara dina svar på den här enheten.</p>}
   </Vinyl>;
 }
