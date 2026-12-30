@@ -2,9 +2,9 @@
 <html lang="sv">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#05050a" />
-    <title>BeatLine – Musikspelet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#122925" />
+    <title>Beatline – Musikspelet</title>
     <style>
       #beatline-bug-report {
         position: fixed;
@@ -12,22 +12,22 @@
         bottom: 14px;
         z-index: 9999;
         border: 1px solid rgba(255,255,255,.18);
-        border-radius: 999px;
-        background: rgba(10,10,18,.88);
-        color: white;
+        border-radius: 10px;
+        background: #102824;
+        color: #fff0ce;
         padding: 10px 14px;
         font: 600 13px system-ui, sans-serif;
         text-decoration: none;
         box-shadow: 0 10px 30px rgba(0,0,0,.35);
         backdrop-filter: blur(12px);
       }
-      #beatline-bug-report:hover { background: rgba(35,25,55,.96); }
-      #beatline-bug-report:focus-visible { outline: 3px solid #a78bfa; outline-offset: 3px; }
+      #beatline-bug-report:hover { background: #214942; }
+      #beatline-bug-report:focus-visible { outline: 3px solid #ffbf70; outline-offset: 3px; }
     </style>
   </head>
   <body>
     <div id="root"></div>
-    <a id="beatline-bug-report" href="https://github.com/Manngez/Beatline/issues/new" target="_blank" rel="noreferrer">🐞 Rapportera bugg</a>
+    <a id="beatline-bug-report" href="https://github.com/Manngez/Beatline/issues/new" target="_blank" rel="noreferrer">Rapportera fel</a>
     <script>
       (() => {
         const button = document.getElementById('beatline-bug-report');

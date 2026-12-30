@@ -1,5 +1,5 @@
 import type { Song } from "../types";
-import { getSongsForCategory } from "./songs";
+import { getSongsForCategory, shuffleDeck } from "./songs";
 
 export const FIRST_YEAR = 1950;
 export const LAST_YEAR = 2026;
@@ -26,10 +26,46 @@ function validDay(day: string) {
     new Date(day).toISOString().slice(0, 10) === day;
 }
 
-export type Challenge = { day: string; target?: number };
+export const mixKeys = ["hit", "rockhits", "swedishhits", "dancefloor", "1980", "1990"] as const;
+export type Mix = typeof mixKeys[number];
+export const mixes: Record<Mix, string> = {
+  hit: "Välkända hits", rockhits: "Rockklassiker", swedishhits: "Svenska hits",
+  dancefloor: "Dansgolvet", "1980": "80-talet", "1990": "90-talet",
+};
+export function mixPool(mix: Mix) {
+  return getSongsForCategory("mixed", { collection: [mix] }).filter(song =>
+    song.year >= FIRST_YEAR && song.year <= LAST_YEAR && song.title.split(" (")[0].length <= 49);
+}
+export function mixRound(mix: Mix, exclude: string[] = []) {
+  const pool = mixPool(mix);
+  const fresh = pool.filter(song => !exclude.includes(song.id));
+  return shuffleDeck(fresh.length >= ROUND_SIZE ? fresh : pool).slice(0, ROUND_SIZE);
+}
+
+// Keep a custom round across a trip to Spotify without affecting daily scores.
+export function saveMix(mix: Mix, songs: Song[], guesses: number[]) {
+  try {
+    sessionStorage.setItem("beatline.mix.v1." + mix, JSON.stringify({ ids: songs.map(s => s.id), guesses }));
+  } catch { /* Optional on restricted browsers. */ }
+}
+export function readMix(mix: Mix) {
+  try {
+    const data = JSON.parse(sessionStorage.getItem("beatline.mix.v1." + mix) ?? "null");
+    if (!Array.isArray(data?.ids) || data.ids.length !== ROUND_SIZE || new Set(data.ids).size !== ROUND_SIZE ||
+      !Array.isArray(data.guesses) || data.guesses.length >= ROUND_SIZE ||
+      !data.guesses.every((g: number) => Number.isInteger(g) && g >= FIRST_YEAR && g <= LAST_YEAR)) return;
+    const pool = mixPool(mix);
+    const songs = (data.ids as string[]).map(id => pool.find(s => s.id === id));
+    if (songs.every((s): s is Song => !!s)) return { songs, guesses: data.guesses as number[] };
+  } catch { /* Fall back to a new mix. */ }
+}
+
+export type Challenge = { day: string; target?: number; mix?: Mix };
 
 export function parseChallenge(hash: string, current = today()): Challenge | null {
   if (hash === "#dagens") return { day: current };
+  const mix = mixKeys.find(key => hash === "#mix/" + key);
+  if (mix) return { day: current, mix };
   const match = /^#dagens\/(?:v2\/)?(\d{4}-\d\d-\d\d)\/(\d{1,3})$/.exec(hash);
   if (!match || !validDay(match[1]) || match[1] > current) return null;
   const target = Number(match[2]);

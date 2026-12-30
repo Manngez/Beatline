@@ -1,239 +1,46 @@
-body:has(.five-page) #beatline-bug-report { display:none }
-main.jb-cabinet .jb-key.daily b {
-  background:linear-gradient(#39699b,#17344d);
-  border-color:#193649;
-  box-shadow:inset 0 2px #fff8,0 2px #122639;
+.vinyl #five-year {
+  position:absolute; inset:0; width:100%; height:100%; opacity:0;
+  pointer-events:none;
 }
-.five-page {
-  display:flex;
-  min-height:100svh;
-  padding:max(10px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom));
+.vinyl #scale:has(input:focus-visible) {outline:2px solid #ffc254;outline-offset:-2px}
+.vinyl .five-target, .vinyl .round-title {color:var(--gold);margin:7px auto;font-size:1rem}
+.vinyl .five-target {margin:0 auto 15px}
+.vinyl .round-title + #track {margin-top:5px}
+.vinyl .five-audio {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:13px;margin:2px auto 6px}
+.vinyl #spotify {margin:0;padding:0 3px}
+.vinyl #spotify svg {width:18px;height:18px}
+.vinyl .five-audio summary {font-size:.92rem;line-height:1.35;min-height:44px;padding:12px 0;color:var(--light);cursor:pointer}
+.vinyl .five-audio details[open] {width:100%;border-block:1px solid #f1e4c435;margin-bottom:8px;padding:0 .25rem .8rem}
+.vinyl .five-audio input {display:block;width:100%;margin:12px auto;font-size:1rem}
+.vinyl .five-audio button, .vinyl .five-audio ::file-selector-button {
+  background:#f6e5c4;color:#29261d;min-height:44px;padding:8px 12px;border-radius:7px;border:0;font:700 1rem DM
 }
-.five {
-  width:min(100%,488px);
-  margin:auto;
-  color:#fff1d2;
-  text-align:center;
-  font-variant-numeric:tabular-nums;
+.vinyl .five-audio audio {width:100%;margin:6px auto 0}
+.vinyl .five-audio p, .vinyl #finish p {font-size:.94rem;color:var(--light);line-height:1.4;margin:8px 0}
+.vinyl .five-audio [role=alert] {color:#ffd2af}
+.vinyl .five-total {margin:6px 0 16px;font-size:1.25rem}
+.vinyl .five-total b {font:700 3.2rem/1.1 Fraunces;letter-spacing:-.05em}
+.vinyl .five-ticket table {table-layout:fixed;width:100%;text-align:right;font-size:.95rem;font-variant-numeric:tabular-nums}
+.vinyl .five-ticket :is(th,td) {width:17%;padding-block:7px;border-bottom:1px solid #fff2ca2e}
+.vinyl .five-ticket :is(th,td):first-child {width:auto;text-align:left;overflow-wrap:anywhere}
+.vinyl .five-ticket :is(th,td):last-child {color:var(--gold)}
+.vinyl .five-ticket small {display:block;color:var(--light);font-size:.85rem}
+.vinyl .five-share,.vinyl .five-actions {margin-top:15px}
+.vinyl #finish p[role=status]{margin:14px auto 0}
+.vinyl #finish textarea {width:100%;padding:8px;border:1px solid #ffd79886;overflow-wrap:anywhere}
+.vinyl #finish dl {display:flex;justify-content:space-evenly;gap:6px;padding-top:12px;border-top:1px solid #fff2ca35}
+.vinyl #finish dt {font-size:.9rem;color:var(--light)}
+.vinyl #finish dd {font:400 1.15rem Mono;color:var(--gold)}
+@media(max-width:365px) {
+  .vinyl #spotify {font-size:.9rem;gap:5px}
+  .vinyl .five-audio {column-gap:9px}
+  .vinyl .five-audio summary {font-size:.83rem}
+  .vinyl .five-ticket table {font-size:.84rem}
+  .vinyl #game.answer #prompt{font-size:.85rem}
 }
-.five button {
-  min-height:46px;
-  padding:6px 12px;
-  font-weight:800;
-  border-radius:10px;
-  cursor:pointer;
-  touch-action:manipulation;
+@media(min-height:610px) and (max-width:849px) {
+  .vinyl.playing:has(#song.long,.five-target,.round-title,.five-audio audio) .machine {width:min(100%,33svh)}
 }
-.five button:disabled { cursor:default }
-.five button.primary { margin-top:14px; font-size:18px }
-.five p { color:#d5e6db; font-size:13px; line-height:1.4; margin:10px 0 0 }
-.five-top {
-  display:grid;
-  grid-template-columns:1fr auto 1fr;
-  align-items:center;
-  margin:0 2px 12px;
-  gap:6px;
-}
-.five-top button { justify-self:start; font-size:14px }
-.five-top span { color:#9ef9df; font-size:13px; font-weight:950; letter-spacing:.14em; text-shadow:0 0 12px #3cf9d080 }
-.five-top b { text-align:right; font-size:13px }
-.five-case {
-  padding:6px;
-  border-radius:24px;
-  background:var(--chrome);
-  box-shadow:0 6px 0 #11191a,0 12px 30px #01090cb0,0 0 35px #39e9bb30;
-}
-.five-inner {
-  padding:clamp(12px,4vw,20px);
-  background:radial-gradient(ellipse at 50% 0,#47988455,transparent 58%),var(--panel);
-  border-radius:19px 19px 4px 4px;
-  border:2px solid #dcb379;
-  box-shadow:inset 0 0 15px #041517;
-}
-.five-banner { display:flex; align-items:center; justify-content:space-between; gap:5px }
-.five-banner h1 {
-  font:italic 800 clamp(26px,7vw,34px)/1.15 Georgia,serif;
-  color:#ffdf98;
-  text-shadow:0 2px #301c11,0 0 14px #fbb63e33;
-  outline:none;
-}
-.five-banner h1:only-child { margin:auto }
-.five-banner b {
-  min-width:78px;
-  padding:2px 10px;
-  border:1px solid #5b867a;
-  border-radius:7px;
-  font-size:20px;
-  background:#061c1d;
-  color:#8affe1;
-  box-shadow:inset 0 2px 4px #010e0c;
-}
-.five .five-target { color:#ffdf98; font-size:16px; font-weight:700 }
-.five-lights { display:flex; gap:6px; margin:14px 0 }
-.five-lights span {
-  flex:1;
-  height:7px;
-  border-radius:12px;
-  background:#0b2223;
-  box-shadow:inset 0 1px 3px #000b,0 1px #def7e84a;
-}
-.five-lights .now { background:#ffdf95; box-shadow:inset 0 2px #fff6cf,0 0 10px #ffcf6790 }
-.five-lights .lit { background:#5deac2; box-shadow:inset 0 2px #cbffec,0 0 10px #44efb966 }
-.five-song,.five-ticket {
-  background:linear-gradient(#fff5d8,#fff9e6 50%,#f2dfb6);
-  color:#173335;
-  border-radius:8px;
-  border:2px solid #aa8755;
-  box-shadow:0 0 0 3px #061518,0 3px 8px #0008,inset 0 0 14px #b7853238;
-}
-.five-song {
-  display:flex; align-items:center; gap:12px; text-align:left;
-  min-height:118px; padding:14px 12px; overflow-wrap:anywhere;
-  position:relative; isolation:isolate; overflow:hidden;
-}
-.five-song::before {
-  content:""; position:absolute; inset:5px 0; pointer-events:none; z-index:-1;
-  border-block:1px solid #c0503e; box-shadow:0 3px #c0503e,0 -3px #c0503e;
-}
-.five-vinyl {
-  flex:none;
-  width:clamp(62px,20vw,86px);
-  aspect-ratio:1;
-  display:grid;
-  place-items:center;
-  border-radius:50%;
-  border:3px solid #101a1e;
-  background:conic-gradient(transparent 8%,#cadee252 16%,transparent 23% 57%,#d1e9e94d 66%,transparent 73%),
-    repeating-radial-gradient(circle,#0c161b 0 2px,#324044 2.5px 3px);
-  box-shadow:0 3px 4px #392a1659;
-  animation:five-in .45s ease-out;
-}
-@keyframes five-in { from { transform:rotate(-60deg) } }
-.five-vinyl span {
-  width:50%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,#fff7c6 0 9%,#b43224 11% 60%,#902818);
-  color:#ffdfa0; box-shadow:0 0 0 1px #e4a34a;
-  padding-top:2%; text-align:center; font:bold 10px Georgia,serif;
-}
-.five-song small { display:block; font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:.16em; color:#96412b }
-.five-song h2 { font-size:clamp(20px,5.6vw,27px); font-weight:950; letter-spacing:-.03em; line-height:1.12; margin:4px 0 }
-.five .five-song p { margin:0; color:#374b44; font-size:16px; line-height:1.2; font-weight:650 }
-.five-listen {
-  display:flex; gap:12px; align-items:center; min-height:54px;
-  margin-top:12px; padding:8px 14px; border-radius:12px;
-  background:linear-gradient(#143a35,#082521); color:#a0ffe0;
-  border:1px solid #65beaa; box-shadow:inset 0 1px #e6fff533,0 3px #051b1c;
-  text-align:left; text-decoration:none; touch-action:manipulation;
-}
-.five-listen span { flex:1; line-height:1.2 }
-.five-listen b { font-size:16px; font-weight:850 }
-.five-listen small { display:block; font-size:12px; margin-top:2px; color:#e4efe5 }
-.five-listen svg { flex:none }
-.five-listen:hover { border-color:#c3ffe8 }
-.five-listen:active { transform:translateY(2px); box-shadow:none }
-.five-listen:focus-visible { outline:3px solid #9af9d8; outline-offset:3px }
-.five-audio audio { display:block; width:100%; min-width:0; margin-top:12px; color-scheme:dark }
-.five-audio details { margin:2px auto -10px; font-size:13px }
-.five-audio summary { padding:11px 0; cursor:pointer; color:#d5e6db; width:fit-content; margin:auto }
-.five-audio details[open] { background:#091e21; border-radius:12px; padding:0 12px 12px; margin:8px 0 0 }
-.five-audio details p { margin:0 0 8px }
-.five-audio input { display:block; max-width:100%; margin:0 auto 8px }
-.five-audio input::file-selector-button {
-  border-radius:8px; background:#fff1cd; color:#14332e;
-  padding:12px; margin-right:6px; font-weight:800; cursor:pointer;
-}
-.five h3 { margin:18px 0 10px; font-size:19px; font-weight:800 }
-.five-tuner {
-  padding:12px 10px 0;
-  background:linear-gradient(115deg,#183e40,#071719 38% 63%,#133335);
-  border:1px solid #b59869;
-  border-radius:12px;
-  box-shadow:inset 0 4px 7px #010607cc,0 1px 1px #ffe4ab80;
-}
-.five-digits { display:flex; justify-content:space-evenly; align-items:center; gap:4px }
-.five-digits output,.five-reveal b,.five-total b { font:900 48px/1.1 ui-monospace,monospace; letter-spacing:.03em }
-.five-digits output { color:#a0ffe0; text-shadow:0 0 16px #2bffb484 }
-.five-digits button { width:48px; min-height:48px; font-size:26px; padding:0 0 3px }
-.five-scale { position:relative; height:58px; margin-top:6px }
-.five-scale>div { position:absolute; inset:0 13px 10px; pointer-events:none }
-.five-scale>div::before,.five-scale>div::after {
-  content:""; position:absolute; bottom:4px; left:0; width:100%; height:12px;
-  background:linear-gradient(90deg,#9ac4b2 1px,transparent 1px) left bottom / calc(100% / 76) 100%;
-  border-right:1px solid #79a69c;
-}
-.five-scale>div::after {
-  height:22px; background:linear-gradient(90deg,#ffe4a3 2px,transparent 2px) left bottom / calc(100% / 7.6) 100%;
-}
-.five-scale span { position:absolute; transform:translateX(-44%); font-size:12px; font-weight:850; color:#f8eabf; top:0 }
-.five-scale i {
-  position:absolute; top:17px; bottom:0; z-index:1; width:4px; margin-left:-1px; border-radius:4px;
-  background:#ff7f62; box-shadow:0 0 7px #ff4520;
-}
-.five-scale i:before {
-  content:""; position:absolute; left:-5px;
-  border:7px solid transparent; border-top:11px solid #ff7f62;
-}
-.five-scale input {
-  cursor:ew-resize; position:absolute; inset:0; width:100%; height:100%; margin:0;
-  appearance:none; opacity:0; touch-action:pan-y;
-}
-.five-scale input::-webkit-slider-thumb { width:26px; height:44px; appearance:none }
-.five-scale input::-moz-range-thumb { width:26px; height:44px; border:0 }
-.five-scale:focus-within { outline:2px solid #9af9d8; border-radius:6px }
-.five-reveal { display:grid; gap:12px; padding:12px 0 }
-.five-reveal h3 { margin:8px 0 0 }
-.five-reveal>div { display:grid; grid-template-columns:1fr 1fr }
-.five-reveal span { font-size:14px }
-.five-reveal b { display:block; font-size:clamp(32px,10vw,44px); margin-top:3px }
-.five-reveal span+span { color:#9effda; border-left:1px solid #e6ca8c80 }
-.five-reveal strong { color:#ffda8b; font-size:24px }
-.five-case .jb-grille { margin-top:6px; border-radius:3px 3px 18px 18px; padding:12px }
-.five-case dl,.five-case .jb-grille p {
-  background:#0b2225f5; margin:auto; border:1px solid #c6a567; border-radius:10px;
-  padding:7px 3px; box-shadow:0 3px 6px #0008;
-}
-.five-case dl { display:grid; grid-template-columns:repeat(3,1fr) }
-.five-case dl>div+div { border-left:1px solid #b6b58c69 }
-.five-case dt { font-size:12px; color:#f6dfa7 }
-.five-case dd { font-weight:850; font-size:18px; color:#8ffadb }
-.five-ticket { margin-top:14px; padding:6px 10px; overflow-wrap:anywhere }
-.five-total { padding:5px 0 10px; border-bottom:2px dashed #aa8755; font-size:14px; font-weight:700 }
-.five-total b { color:#096455; font-size:38px; letter-spacing:-.02em }
-.five-ticket table { width:100%; font-size:14px; text-align:right }
-.five-ticket td,.five-ticket th { padding:6px 0 6px 7px; border-bottom:1px solid #b48b5859 }
-.five-ticket tr:last-child td { border-bottom:none }
-.five-ticket th { font-size:12px; color:#93402e }
-.five-ticket :is(td,th):not(:first-child) { width:1%; white-space:nowrap; padding-left:10px }
-.five-ticket td:first-child,.five-ticket th:first-child { padding-left:0; text-align:left; line-height:1.25 }
-.five-ticket small { display:block; font-size:12px; color:#455a53 }
-.five-ticket td:nth-child(3),.five-ticket td:nth-child(4) { font-weight:850; color:#065e50 }
-.five .five-share { display:flex; gap:8px; align-items:center; justify-content:center }
-.five textarea { width:100%; margin-top:8px; background:#0c1a21; padding:6px; font-size:14px }
-.five-actions { display:grid; grid-template-columns:auto auto; gap:10px; margin-top:14px; font-size:14px }
-.five-actions button { padding:6px }
-@media (max-width:370px) {
-  .five-listen { gap:8px; padding:7px 10px }
-  .five-top span { font-size:11px; letter-spacing:.08em }
-  .five-top b { font-size:12px }
-  .five .five-song { padding-inline:8px; gap:8px }
-  .five-ticket { padding:4px 6px }
-  .five-ticket td,.five-ticket th { font-size:12px }
-  .five-ticket :is(td,th):not(:first-child) { padding-left:6px }
-  .five-actions { font-size:13px }
-}
-@media (max-height:730px) {
-  .five-listen { margin-top:9px; min-height:46px; padding-block:5px }
-  .five-top { margin-bottom:8px }
-  .five-inner { padding:12px }
-  .five-song { min-height:94px; padding-block:11px }
-  .five-vinyl { width:65px }
-  .five-lights { margin:10px 0 }
-  .five h3 { margin:10px 0 6px }
-  .five p { margin-top:6px }
-  .five-tuner { padding-top:6px }
-  .five button.primary { min-height:48px; margin-top:10px }
-  .five-case .jb-grille { padding:6px }
-}
-@media (max-height:610px) {
-  .five-tuner + p { display:none }
-  .five-audio summary { padding-block:8px }
+@media(max-width:849px) {
+  .vinyl.playing:has(#finish) .machine {width:min(75%,26svh)}
 }

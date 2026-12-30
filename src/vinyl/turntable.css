@@ -1,0 +1,40 @@
+.vt-deck,.vinyl button.vt-deck{background:#2b160a url("./walnut.webp") center / cover no-repeat;border:none;padding:0;position:relative;isolation:isolate;width:100%;aspect-ratio:3/2;display:block;border-radius:4.7%/6.5%;box-shadow:0 .12em .06em #271309,0 .4em 0 #3f2213,0 .47em .09em #130e09,0 .84em .7em #0007,0 1.15em 2.3em #050b0a7d;outline-offset:9px;user-select:none;container-type:inline-size}
+.vt-rest,.vt-arm,.vt-rotor,.vt-grooves,.vt-shine{width:100%;height:100%;position:absolute;inset:0;display:block;pointer-events:none}
+.vt-deck:after{content:'';pointer-events:none;position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 2px #fbb26b6b,inset 0 -3px 4px #160804a1}
+.vt-disc{position:absolute;left:5.48%;top:5.72%;width:57.86%;aspect-ratio:1;border-radius:50%;background:#090909;box-shadow:0 2px 3px #000b,0 0 0 1px #000;pointer-events:none;transform-origin:50% 50%;will-change:transform}
+.vt-grooves,.vt-shine,.vt-rotor{border-radius:50%}
+.vt-grooves{background:radial-gradient(circle,#111 0 25%,#060609 25.4% 34%,#282829 34.2%,transparent 34.6% 42%,#060607 42.2% 42.9%,transparent 43.1% 51%,#09090a 51.2% 52.3%,transparent 52.4% 59%,#070709 59.3% 60%,transparent 60.3% 68%,#242324 68.3%,#060609 68.8%),repeating-radial-gradient(circle,#1f1f20 0 .43px,#09090a .94px 1.48px,#19191a 1.98px 2.25px)}
+.vt-shine{background:conic-gradient(from 6deg,#fff0,#b4c3ce0b 21deg,#fff4d633 40deg,#fbf4df0a 60deg,#fff0 83deg 99deg,#dbd7cc1f 122deg,#ced9eb52 132deg,#fff4e91a 149deg,#fff0 173deg 193deg,#ddd9d31a 209deg,#d5cfbf38 222deg,#fff0 253deg 274deg,#ede5dc23 294deg,#fff9e449 309deg,#fff1ce2e 315deg,#fffcfa03 343deg,#fff0);mask-image:radial-gradient(circle,transparent 0 23.8%,black 24.7%);mix-blend-mode:screen;box-shadow:inset 0 0 0 .18cqw #fff6}
+.vt-rotor{background:repeating-conic-gradient(from 0deg,transparent 0 8deg,#ffffff06 10deg,transparent 12deg 50deg)}
+.vt-label{display:block;position:absolute;inset:32.7%;border-radius:50%;overflow:hidden;--paper:#c33d23;--stripe:#79241a;--letter:#ffebbe;box-shadow:inset 0 0 5px #0008,0 0 1px 1px #000}
+.vt-spindle{position:absolute;left:33.37%;top:47.55%;width:2.08%;aspect-ratio:1;border-radius:50%;background:radial-gradient(at 36% 24%,#fff 0 10%,#ebdcc9 22%,#58534e 54%,#131313 70%,#ffe8c9);box-shadow:.32cqw .54cqw .52cqw #090501b3}
+.vt-rest,.vt-arm{overflow:visible}
+.vt-arm{transform:rotate(0);transition:transform .65s cubic-bezier(.39,.06,.27,1),filter .32s ease;will-change:transform}
+.vt-deck.down .vt-arm{transform:rotate(29deg);transition:transform .8s cubic-bezier(.42,0,.24,1),filter .26s .65s ease}
+.vt-deck.tracking .vt-arm{transition:transform 128s linear}
+.vt-light{position:absolute;left:83.95%;top:87%;width:2.1%;aspect-ratio:1;background:#5d2f0ae3;border-radius:50%;transition:all .4s}
+.vt-deck.on .vt-light{background:#ffce496b;box-shadow:0 0 1.1cqw #ffb51c,0 0 3cqw 1cqw #ff840795}
+
+/* Percentages map the pivot at 1279,204 onto the 1536 by 1024 plinth. */
+.vt-rest {background:url("./rest.svg") center/contain no-repeat}
+.vt-arm {background:url("./arm.svg") center/contain no-repeat;transform-origin:83.26823% 19.921875%;filter:drop-shadow(.72cqw 1.3cqw .72cqw #070403ae)}
+.vt-deck.down .vt-arm {filter:drop-shadow(.45cqw .52cqw .45cqw #070403b0)}
+.vt-deck.tracking .vt-arm {transform:rotate(41deg)}
+.vt-label[data-side="1"] {--paper:#e8aa3b;--stripe:#cb4827;--letter:#3f2113}
+.vt-label[data-side="2"] {--paper:#266963;--stripe:#0c3f3e;--letter:#ffedcd}
+.vt-label[data-side="3"] {--paper:#e7d4a3;--stripe:#cc4827;--letter:#2c3c39}
+.vt-label[data-side="4"] {--paper:#833638;--stripe:#481621;--letter:#ffebc5}
+.vt-deck:not(.still) .vt-disc {animation:vt-place .36s ease-out both}
+.vt-deck.changing .vt-disc {animation:vt-lift .33s .6s ease-in both}
+.vt-deck.still * {transition:none!important}
+@keyframes vt-place {
+  from {transform:translate(-125%,-14%) scale(1.08);opacity:0}
+  77% {transform:translate(0,-2%) scale(1.05);opacity:1}
+  to {transform:none}
+}
+@keyframes vt-lift {
+  from {transform:none}
+  36% {transform:translate(-3%,-4%) scale(1.06)}
+  to {transform:translate(-125%,-14%) scale(1.08);opacity:0}
+}
+.jb-player .vt-deck {width:min(72%,245px,31svh);margin:10px auto 16px}

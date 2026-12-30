@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   dailyRound, FIRST_YEAR, LAST_YEAR, makeRound, parseChallenge, PERFECT_SCORE, points, readLog,
-  ROUND_SIZE, shareText, stats, today, total,
+  mixKeys, mixPool, mixRound, readMix, ROUND_SIZE, saveMix, shareText, stats, today, total,
 } from "./five";
 import { ALL_SONGS } from "./songs";
 import { musicDeck, readRecent, rememberDraw } from "./rotation";
@@ -80,6 +80,41 @@ describe("Dagens fem", () => {
     expect(stats(log, "2026-12-27").streak).toBe(0);
     mockStorage("corrupt");
     expect(readLog()).toEqual({});
+  });
+});
+
+describe("Egen mix", () => {
+  const day = "2026-12-30";
+  it.each(mixKeys)("draws five distinct songs from %s and rotates the next five", mix => {
+    const pool = mixPool(mix);
+    const first = mixRound(mix);
+    expect(parseChallenge("#mix/" + mix, day)).toEqual({ day, mix });
+    expect(new Set(first.map(s => s.id)).size).toBe(ROUND_SIZE);
+    expect(first.every(s => pool.some(p => p.id === s.id))).toBe(true);
+    const ids = first.map(s => s.id);
+    const next = mixRound(mix, ids);
+    expect(next).toHaveLength(ROUND_SIZE);
+    expect(next.every(s => !ids.includes(s.id))).toBe(true);
+  });
+  it("only resumes valid, unfinished rounds in the same category, independently of daily scores", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("sessionStorage", {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+    mockStorage(JSON.stringify({ [day]: { guesses: [1970] } }));
+    const songs = mixRound("1980");
+    saveMix("1980", songs, [1984, 1989]);
+    expect(readMix("1980")).toEqual({ songs, guesses: [1984, 1989] });
+    expect(readMix("1990")).toBeUndefined();
+    saveMix("1990", songs, []);
+    expect(readMix("1990")).toBeUndefined();
+    saveMix("1980", songs, [9999]);
+    expect(readMix("1980")).toBeUndefined();
+    saveMix("1980", songs, songs.map(s => s.year));
+    expect(readMix("1980")).toBeUndefined();
+    expect(readLog()).toEqual({ [day]: { guesses: [1970] } });
+    expect(parseChallenge("#mix/__proto__", day)).toBeNull();
   });
 });
 

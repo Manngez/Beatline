@@ -5,7 +5,7 @@ import { parseChallenge } from "./data/five";
 import type { RoomLink } from "./utils/roomLink";
 import { getStoredPlayerId, hostRoom, joinHost, normalizeRoomCode, type LobbyPlayer, type NetworkMessage, type RemoteAction } from "./utils/rooms";
 import { rememberDraw } from "./data/rotation";
-import { Marquee } from "./components/Jukebox";
+import { Marquee } from "./vinyl/Vinyl";
 import { MusicFilters } from "./components/MusicFilters";
 import { getSongsForCategory, type Filters } from "./data/songs";
 import { StartOverlay } from "./components/StartOverlay";
@@ -259,7 +259,7 @@ export default function App() {
 
   if (challenge && role === "offline") {
     return <div className="jb-room min-h-screen">
-      <DailyFive key={challenge.day} {...challenge} leave={() => {
+      <DailyFive key={challenge.mix ?? challenge.day} {...challenge} leave={() => {
         if (history.state?.fromBeatline) history.back();
         else {
           history.replaceState(null, "", location.pathname + location.search);
@@ -274,9 +274,9 @@ export default function App() {
       {connectionBar}
 
       <div className="relative z-10">
-        {playMode === "chooser" ? <StartOverlay choose={mode => {
+        {playMode === "chooser" ? <StartOverlay choose={(mode, mix) => {
           if (mode === "daily") {
-            history.pushState({ fromBeatline: true }, "", "#dagens");
+            history.pushState({ fromBeatline: true }, "", mix ? "#mix/" + mix : "#dagens");
             setChallenge(parseChallenge(location.hash));
           } else setPlayMode(mode);
         }} quickStart={() => {
@@ -286,7 +286,7 @@ export default function App() {
         : playMode === "local" ? (state.phase === "setup" ? <><button onClick={() => setPlayMode("chooser")} className="fixed left-4 top-4 z-40 rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm">← Spelsätt</button><SetupScreen previous={previous} onStart={startGame} /></> : <GameBoard state={state} sharedDevice onDjAction={djAction} onPlace={placeCard} onContinue={continueRound} onBank={bankAndEnd} onSkip={skipSong} onRedrawAudioFail={redrawAudioFail} onReset={() => { setPrevious(state); reset(); }}
           onRematch={() => startGame(state.players.map(p => p.name), state.useTokens, state.category, undefined, state.contentMode, state.historyCategory, state.filters, state.rotatingDj)}
           audioTarget={audioTarget} onAudioTargetChange={setAudioTarget} />)
-        : role === "offline" ? <main className="jb-online mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-4 py-12"><button onClick={() => setPlayMode("chooser")} className="mb-5 self-start text-sm text-white/55">← Tillbaka</button><div className="glass-panel rounded-[2rem] p-6"><Marquee /><h1 className="mt-5 text-2xl font-black">Skapa eller gå med i ett rum</h1><input value={playerName} onChange={(event) => setPlayerName(event.target.value.slice(0, 16))} placeholder="Ditt namn" className="mt-6 w-full rounded-xl border border-white/15 bg-black/25 px-4 py-3" /><div className="mt-4 grid gap-4 sm:grid-cols-2"><div><input value={roomCode} onChange={(event) => setRoomCode(event.target.value.slice(0, 40))} autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="Välj rumskod" className="mb-2 w-full rounded-xl border border-white/15 bg-black/25 px-3 py-3" /><button onClick={createRoom} className="w-full rounded-xl bg-violet-600 py-3 font-bold">Skapa rum</button></div><div><input value={joinCode} onChange={(event) => setJoinCode(event.target.value.slice(0, 40))} autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="Skriv rumskoden" className="mb-2 w-full rounded-xl border border-white/15 bg-black/25 px-3 py-3" /><button onClick={joinRoom} className="w-full rounded-xl bg-white/10 py-3 font-bold">Gå med</button></div></div>{onlineError && <p className="mt-4 text-red-300">{onlineError}</p>}</div></main>
+        : role === "offline" ? <main className="jb-online mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-4 py-12"><button onClick={() => setPlayMode("chooser")} className="mb-5 self-start text-sm text-white/55">← Tillbaka</button><div className="glass-panel rounded-[2rem] p-6"><Marquee /><h2 className="mt-5 text-2xl">Skapa eller gå med i ett rum</h2><input value={playerName} onChange={(event) => setPlayerName(event.target.value.slice(0, 16))} placeholder="Ditt namn" className="mt-6 w-full rounded-xl border border-white/15 bg-black/25 px-4 py-3" /><div className="mt-4 grid gap-4 sm:grid-cols-2"><div><input value={roomCode} onChange={(event) => setRoomCode(event.target.value.slice(0, 40))} autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="Välj rumskod" className="mb-2 w-full rounded-xl border border-white/15 bg-black/25 px-3 py-3" /><button onClick={createRoom} className="primary w-full rounded-xl py-3 font-bold">Skapa rum</button></div><div><input value={joinCode} onChange={(event) => setJoinCode(event.target.value.slice(0, 40))} autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="Skriv rumskoden" className="mb-2 w-full rounded-xl border border-white/15 bg-black/25 px-3 py-3" /><button onClick={joinRoom} className="w-full rounded-xl bg-white/10 py-3 font-bold">Gå med</button></div></div>{onlineError && <p className="mt-4 text-red-300">{onlineError}</p>}</div></main>
         : onlineLobby ? <div className="jb-lobby mx-auto max-w-xl px-4 py-8"><button onClick={leaveOnline} className="mb-4 text-sm text-white/55">← Lämna rummet</button><div className="glass-panel rounded-[1.75rem] p-5"><h1 className="text-3xl font-black">{role === "host" ? "Förbered matchen" : "Du är med i lobbyn"}</h1><p className="mt-2 text-white/55">Rum: <strong>{role === "host" ? roomCode : joinCode}</strong></p>{role === "host" ? <p className="mt-1 text-sm text-white/65">Håll lobbyn öppen medan spelarna ansluter.</p> : hostConnectionRef.current?.relayed && <p className="mt-1 text-sm text-emerald-300">Ansluten via reservanslutningen</p>}<div className="mt-5 space-y-2">{lobbyPlayers.map((player) => <div key={player.id} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4"><div><strong>{player.name}</strong><div className={`text-xs ${player.connected ? "text-emerald-300" : "text-rose-300"}`}>{player.connected ? "Ansluten" : "Frånkopplad"}</div></div><span>{player.ready ? "✓ Redo" : "Väntar"}</span></div>)}</div>{role === "guest" && <button onClick={toggleReady} className="mt-5 w-full rounded-2xl bg-violet-600 py-4 font-black">{me?.ready ? "Jag är inte redo" : "Jag är redo"}</button>}{role === "host" && <div className="mt-6 space-y-4"><div className="grid grid-cols-2 gap-2"><button aria-pressed={contentMode==="music"} onClick={() => setContentMode("music")} className={`rounded-xl border p-3 font-bold ${contentMode === "music" ? "border-fuchsia-400 bg-fuchsia-500/15" : "border-white/10"}`}>🎵 Musik</button><button aria-pressed={contentMode==="history"} onClick={() => setContentMode("history")} className={`rounded-xl border p-3 font-bold ${contentMode === "history" ? "border-amber-400 bg-amber-500/15" : "border-white/10"}`}>📚 Historia</button></div>{contentMode === "music" ? <>
               <DjOption active={rotatingDj} change={setRotatingDj} />
               <MusicFilters value={filters} change={setFilters} count={matches} players={lobbyPlayers.length} />

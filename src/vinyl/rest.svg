@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024">
+<defs>
+            <linearGradient id="chrome"><stop stop-color="#1b1816"/><stop offset=".08" stop-color="#787675"/><stop offset=".22" stop-color="#fff5df"/><stop offset=".32" stop-color="#fffdf3"/><stop offset=".47" stop-color="#d0c3b0"/><stop offset=".67" stop-color="#8f8577"/><stop offset=".86" stop-color="#3c372f"/><stop offset="1" stop-color="#aaa59c"/></linearGradient>
+            <linearGradient id="black"><stop stop-color="#080805"/><stop offset=".2" stop-color="#393734"/><stop offset=".32" stop-color="#57534b"/><stop offset=".65" stop-color="#232222"/><stop offset="1" stop-color="#090905"/></linearGradient>
+            <linearGradient id="brass" x2=".95" y2="1"><stop stop-color="#fff6de"/><stop offset=".35" stop-color="#e7d7b6"/><stop offset=".65" stop-color="#75685a"/><stop offset="1" stop-color="#3a2f28"/></linearGradient>
+            <radialGradient id="bearing" cx=".28" cy=".2" r=".92"><stop stop-color="#f8efdb"/><stop offset=".45" stop-color="#c1b19a"/><stop offset=".78" stop-color="#837867"/><stop offset="1" stop-color="#393431"/></radialGradient>
+          </defs>
+
+          <g transform="translate(1279 576)">
+            <circle r="49" cx="11" cy="15" fill="#170e0b" opacity=".65"/><circle r="46" fill="url(#brass)"/><circle r="38" fill="#191713"/>
+            <rect x="-47" y="-19" width="94" height="38" rx="10" fill="url(#black)" stroke="#100f0e" stroke-width="5"/>
+            <path d="M-39-13v27M36-13v27" stroke="#c6bcaa" stroke-width="6"/>
+          </g>
+</svg>

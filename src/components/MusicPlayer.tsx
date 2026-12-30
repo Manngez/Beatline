@@ -1,4 +1,4 @@
-import { Mechanism } from "./Jukebox";
+import { Turntable } from "../vinyl/Turntable";
 import { useEffect, useRef, useState } from "react";
 import type { Song } from "../types";
 import {
@@ -217,7 +217,7 @@ export function MusicPlayer({
 
   return (
     <div className={"glass-panel jb-player "+(playing?"is-playing":"")}>
-      {playLocal && <Mechanism key={song.id} playing={playing} />}
+      {playLocal && <Turntable track={song.id} playing={playing} />}
       {playLocal ? (
         <div className="jb-grille jb-controls flex items-center gap-4">
           <button

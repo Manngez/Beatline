@@ -129,3 +129,41 @@ export function playWinSound() {
     // Ignore autoplay restrictions.
   }
 }
+// Separate from the end-of-turn chimes. Use a short noise envelope so
+// the key, scale and stylus sounds don't mask a song playing in Spotify.
+export function vinylSoundEnabled() {
+  try { return localStorage.getItem("beatline.vinyl.sound") !== "off"; }
+  catch { return true; }
+}
+
+let vinylSound = vinylSoundEnabled();
+export function setVinylSound(value: boolean) {
+  vinylSound = value;
+  try { localStorage.setItem("beatline.vinyl.sound", value ? "on" : "off"); }
+  catch { /* The in-memory setting still applies. */ }
+}
+
+export function playMechanicalSound(kind: "key" | "stylus" | "tick") {
+  if (!vinylSound || (kind === "stylus" && !audioCtx)) return;
+  try {
+    const ctx = getCtx();
+    const tick = kind === "tick", drop = kind === "stylus";
+    const length = drop ? 0.33 : tick ? 0.021 : 0.065;
+    const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / ctx.sampleRate;
+      const envelope = drop
+        ? 0.18 * Math.exp(-t * 95) + 0.029 * Math.exp(-t * 8) * (Math.random() > 0.996 ? 6 : 1)
+        : tick ? 0.08 * Math.exp(-t * 170)
+        : 0.26 * Math.exp(-t * 124) + (t > 0.026 ? 0.13 * Math.exp(-(t - 0.026) * 110) : 0);
+      samples[i] = (2 * Math.random() - 1) * envelope;
+    }
+    const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter();
+    source.buffer = buffer;
+    filter.type = "lowpass";
+    filter.frequency.value = tick ? 3100 : drop ? 2000 : 1300;
+    source.connect(filter).connect(ctx.destination);
+    source.start();
+  } catch { /* Optional on browsers without Web Audio. */ }
+}

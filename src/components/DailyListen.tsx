@@ -49,19 +49,15 @@ export function DailyListen({ song, songs }: { song: Song; songs: Song[] }) {
 
   return <div className="five-audio">
     {file ? <LocalPlayer file={file} song={song} /> :
-      <a className="five-listen" href={spotifyAppUrl(song)} target="_blank" rel="noreferrer"
+      <a className="five-listen" id="spotify" href={spotifyAppUrl(song)} target="_blank" rel="noreferrer"
         aria-label={`Öppna i Spotify och sök efter ${song.title} med ${song.artist}`}>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
           <path d="M9 5v10.3a4 4 0 0 0-1.6-.3C5 15 3 16.5 3 18.5S5 22 7.4 22s4.1-1.5 4.1-3.5V9L19 7.1v5.2a5 5 0 0 0-1.6-.3C15 12 13 13.5 13 15.5S15 19 17.4 19s4.1-1.5 4.1-3.5V2Z" />
         </svg>
-        <span><b>Öppna i Spotify</b><small>Starta låten i sökresultatet.</small></span>
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none"
-          stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6 18 18 6M7 6h11v11" />
-        </svg>
+        Öppna i Spotify
       </a>}
     <details key={song.id} ref={picker}>
-      <summary>{file ? "Byt ljudfil eller välj Spotify" : "Spela egen ljudfil"}</summary>
+      <summary>{file ? "Byt ljudfil eller välj Spotify" : "Egen ljudfil"}</summary>
       <p>Välj en fil för låten som visas eller flera med filnamn som ”Artist – Titel”. Filerna stannar på din enhet.</p>
       <input type="file" multiple accept="audio/*" aria-label="Välj ljudfiler" onChange={event => {
         choose(Array.from(event.currentTarget.files ?? []));
