@@ -5,7 +5,7 @@ import {
   mixes, mixRound, readMix, saveMix, type Challenge, type DailyRecord,
 } from "../data/five";
 import type { Song } from "../types";
-import { DailyListen } from "./DailyListen";
+import { DailyListen, useLocalPlayer, type LibraryProps } from "./DailyListen";
 import { Vinyl } from "../vinyl/Vinyl";
 import { YearDial } from "../vinyl/YearDial";
 import "./daily.css";
@@ -71,7 +71,7 @@ function Results({ songs, guesses, score }: { songs: Song[]; guesses: number[]; 
   </div>;
 }
 
-export function DailyFive({ day, target, mix, leave }: Challenge & { leave: () => void }) {
+export function DailyFive({ day, target, mix, leave, files, setFiles }: Challenge & LibraryProps & { leave: () => void }) {
   const [log, setLog] = useState(readLog);
   const [custom] = useState(() => mix ? readMix(mix) : undefined);
   const [songs, setSongs] = useState(() => mix ? custom?.songs ?? mixRound(mix) : dailyRound(day));
@@ -84,6 +84,7 @@ export function DailyFive({ day, target, mix, leave }: Challenge & { leave: () =
   const heading = useRef<HTMLHeadingElement>(null);
   const position = guesses.length - (reveal ? 1 : 0);
   const song = songs[position];
+  const player = useLocalPlayer(song?.id, song && files.get(song.id));
   const finished = position === ROUND_SIZE;
   const score = total(songs, guesses);
   // Count completed earlier days without applying old guesses to new cards.
@@ -154,7 +155,7 @@ export function DailyFive({ day, target, mix, leave }: Challenge & { leave: () =
 
   const title = mix ? mixes[mix] : practice ? "Träning" : isToday ? "Dagens fem" : "Fem låtar";
   return <Vinyl leave={leave} track={(song ?? songs[ROUND_SIZE - 1]).id}
-    side={Math.min(position, ROUND_SIZE - 1)} finished={finished}>
+    side={Math.min(position, ROUND_SIZE - 1)} finished={finished} player={player}>
     <h2 className="sr-only" ref={heading} tabIndex={-1}>{title}
       {finished ? " · Resultat" : " · Låt " + (position + 1) + " av " + ROUND_SIZE}
     </h2>
@@ -178,7 +179,7 @@ export function DailyFive({ day, target, mix, leave }: Challenge & { leave: () =
         <h2 id="song" className={song.title.length > 27 ? "long" : ""}>{song.title}</h2>
         <p id="artist">{song.artist}</p>
       </div>
-      <DailyListen song={song} songs={songs} />
+      <DailyListen key={"audio-" + song.id} song={song} player={player} files={files} setFiles={setFiles} />
       {reveal ? <p id="prompt" role="status" className="five-reveal">
         {difference ? "Rätt år " + song.year + " · Du valde " + guesses[position] : "Mitt i prick!"}
         {" · "}<strong>+{points(song.year, guesses[position])} poäng</strong>

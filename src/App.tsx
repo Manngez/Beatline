@@ -41,6 +41,8 @@ function readMatch(): GameState | undefined {
 
 export default function App() {
   const [challenge, setChallenge] = useState(() => parseChallenge(location.hash));
+  // Keep only user-selected files in memory, separate from saved and shared game data.
+  const [musicFiles, setMusicFiles] = useState(() => new Map<string, File>());
   useEffect(() => {
     const sync = () => setChallenge(parseChallenge(location.hash));
     window.addEventListener("hashchange", sync);
@@ -259,7 +261,7 @@ export default function App() {
 
   if (challenge && role === "offline") {
     return <div className="jb-room min-h-screen">
-      <DailyFive key={challenge.mix ?? challenge.day} {...challenge} leave={() => {
+      <DailyFive key={challenge.mix ?? challenge.day} {...challenge} files={musicFiles} setFiles={setMusicFiles} leave={() => {
         if (history.state?.fromBeatline) history.back();
         else {
           history.replaceState(null, "", location.pathname + location.search);

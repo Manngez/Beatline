@@ -7,12 +7,16 @@
 .vinyl .five-target {margin:0 auto 15px}
 .vinyl .round-title + #track {margin-top:5px}
 .vinyl .five-audio {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:13px;margin:2px auto 6px}
-.vinyl #spotify {margin:0;padding:0 3px}
-.vinyl #spotify svg {width:18px;height:18px}
-.vinyl .five-audio summary {font-size:.92rem;line-height:1.35;min-height:44px;padding:12px 0;color:var(--light);cursor:pointer}
+.vinyl #game #spotify {margin:0;padding:0 3px;font-size:.92rem}
+.vinyl .five-audio summary {font-size:1rem;font-weight:700;line-height:1.35;min-height:44px;padding:12px 0;color:var(--gold);cursor:pointer}
+.vinyl .five-audio summary::marker {font-size:.85em}
+.vinyl .five-audio audio + details summary {font-size:.9rem;color:var(--light)}
 .vinyl .five-audio details[open] {width:100%;border-block:1px solid #f1e4c435;margin-bottom:8px;padding:0 .25rem .8rem}
-.vinyl .five-audio input {display:block;width:100%;margin:12px auto;font-size:1rem}
-.vinyl .five-audio button, .vinyl .five-audio ::file-selector-button {
+.vinyl .library-pick {display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px auto}
+.vinyl .library-pick label {display:grid;place-items:center;position:relative;cursor:pointer}
+.vinyl .library-pick label:focus-within {outline:3px solid var(--gold);outline-offset:3px}
+.vinyl .library-pick input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.vinyl .five-audio button, .vinyl .library-pick label {
   background:#f6e5c4;color:#29261d;min-height:44px;padding:8px 12px;border-radius:7px;border:0;font:700 1rem DM
 }
 .vinyl .five-audio audio {width:100%;margin:6px auto 0}
@@ -32,9 +36,9 @@
 .vinyl #finish dt {font-size:.9rem;color:var(--light)}
 .vinyl #finish dd {font:400 1.15rem Mono;color:var(--gold)}
 @media(max-width:365px) {
-  .vinyl #spotify {font-size:.9rem;gap:5px}
+  .vinyl #game #spotify {font-size:.9rem}
   .vinyl .five-audio {column-gap:9px}
-  .vinyl .five-audio summary {font-size:.83rem}
+  .vinyl .five-audio summary {font-size:.95rem}
   .vinyl .five-ticket table {font-size:.84rem}
   .vinyl #game.answer #prompt{font-size:.85rem}
 }

@@ -64,11 +64,12 @@ interface Props {
   side?: number;
   playing: boolean;
   motion?: boolean;
+  controlsAudio?: boolean;
   toggle?: () => void;
 }
 
 export const Turntable = memo(function Turntable({
-  track, side = 0, playing, motion = motionEnabled(), toggle,
+  track, side = 0, playing, motion = motionEnabled(), controlsAudio = false, toggle,
 }: Props) {
   const [disc, setDisc] = useState({ track, side });
   const changing = disc.track !== track && motion;
@@ -89,13 +90,13 @@ export const Turntable = memo(function Turntable({
     const cue = window.setTimeout(() => setArm("down"), 355);
     const lower = window.setTimeout(() => {
       setArm("down tracking");
-      if (interactive) playMechanicalSound("stylus");
+      if (interactive && !controlsAudio) playMechanicalSound("stylus");
     }, 1180);
     return () => {
       window.clearTimeout(cue);
       window.clearTimeout(lower);
     };
-  }, [on, interactive]);
+  }, [on, interactive, controlsAudio]);
 
   const className = ["vt-deck", on && "on", arm, !motion && "still", changing && "changing"].filter(Boolean).join(" ");
   const parts = <>
@@ -114,8 +115,9 @@ export const Turntable = memo(function Turntable({
     <span className="vt-arm" />
   </>;
   return toggle
-    ? <button type="button" className={className} aria-pressed={playing && motion}
-        aria-label={playing && motion ? "Pausa skivspelaren" : "Sätt fart på skivspelaren"}
+    ? <button type="button" className={className} aria-pressed={playing && (controlsAudio || motion)}
+        aria-label={controlsAudio ? (playing ? "Pausa låten" : "Spela låten") :
+          playing && motion ? "Pausa skivspelaren" : "Sätt fart på skivspelaren"}
         onClick={toggle}>{parts}</button>
     : <div className={className} aria-hidden="true">{parts}</div>;
 });

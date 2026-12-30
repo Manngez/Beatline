@@ -29,11 +29,17 @@ function baseTitle(title: string) {
     .replace(/\s*[(\[](?:ft|feat|featuring)\.?\s+[^)\]]+[)\]]\s*$/i, ""));
 }
 
+// The same identity is used for individual credits and indexed library lookups.
+export function trackKey(title: string, artist: string): string | undefined {
+  const name = mainArtist(artist);
+  const track = baseTitle(title);
+  return name && track ? name + "\n" + track : undefined;
+}
+
 // A title must never compensate for a different artist, or vice versa.
 export function scoreMatch(song: Pick<Song, "title" | "artist">, title: string, artist: string): number {
-  const name = mainArtist(song.artist);
-  const track = baseTitle(song.title);
-  if (!name || !track || mainArtist(artist) !== name || baseTitle(title) !== track) return 0;
+  const key = trackKey(song.title, song.artist);
+  if (!key || key !== trackKey(title, artist)) return 0;
   return 1 + Number(normalize(title) === normalize(song.title)) +
     Number(normalize(artist) === normalize(song.artist));
 }

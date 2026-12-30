@@ -15,7 +15,8 @@ Projektet publiceras automatiskt till GitHub Pages från grenen `main` via GitHu
 
 ## Spellägen
 
-- [Dagens fem](https://manngez.github.io/Beatline/#dagens) är ett textbaserat musikquiz med fem låtar från olika årtionden. Alla får samma omgång under ett svenskt kalenderdygn. Varje låt ger högst 100 poäng med 10 poängs avdrag per år fel. Lägsta poäng är noll.
+- [Dagens fem](https://manngez.github.io/Beatline/#dagens) är ett musikquiz med fem låtar från olika årtionden. Alla får samma omgång under ett svenskt kalenderdygn. Varje låt ger högst 100 poäng med 10 poängs avdrag per år fel. Lägsta poäng är noll.
+- I **Dagens fem** och **Egen mix** kan du välja **Spela här** och sedan en ljudfil eller din musikmapp. Beatline matchar exempelvis `Artist/Album/03 Titel.m4a` från iTunes och `Artist – Titel.mp3`. Vid osäkra träffar kan du välja en enskild fil för den aktuella låten. Tryck på skivan för att spela eller pausa. Valda filer stannar i fliken tills du kopplar från dem, laddar om eller stänger fliken.
 - Delningslänken innehåller datum och poäng. Gamla utmaningar och träning påverkar inte dagsstatistiken. Resultaten sparas i webbläsaren.
 - Under **Mixar** kan du spara egna kombinationer av filter på enheten. De fungerar både lokalt och när du skapar ett rum. Nyligen dragna låtar placeras sist när korten blandas.
 - När ett ljudklipp saknas kan du visa artist och titel och spela vidare.

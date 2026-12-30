@@ -36,10 +36,11 @@ interface Props {
   track?: string;
   side?: number;
   finished?: boolean;
+  player?: { playing: boolean; toggle: () => void };
   children: ReactNode;
 }
 
-export function Vinyl({ children, leave, track = "intro", side = 0, finished = false }: Props) {
+export function Vinyl({ children, leave, track = "intro", side = 0, finished = false, player }: Props) {
   const [sound, setSound] = useState(vinylSoundEnabled);
   const [motion, setMotion] = useState(motionEnabled);
   const [paused, setPaused] = useState(false);
@@ -78,22 +79,25 @@ export function Vinyl({ children, leave, track = "intro", side = 0, finished = f
       </header>
       <div className="v-layout">
         <div className="machine">
-          <Turntable track={track} side={side} playing={!paused && !finished} motion={motion}
-            toggle={finished ? undefined : () => motion ? setPaused(v => !v) : switchMotion(true)} />
+          <Turntable track={track} side={side} playing={player?.playing ?? (!paused && !finished)}
+            motion={motion} controlsAudio={!!player}
+            toggle={finished ? undefined : player?.toggle ?? (() => motion ? setPaused(v => !v) : switchMotion(true))} />
         </div>
         <div id="controls">{children}</div>
       </div>
     </div>
     {help && <Sheet title="Så spelar du" close={() => setHelp(false)}>
       <p><strong>Dagens fem</strong> ger dig fem nya låtar vid midnatt svensk tid. Välj <strong>Egen mix</strong> för att öva på en kategori.</p>
-      <p>Starta låten i Spotify eller välj en egen ljudfil. Dra skalan eller håll inne plus och minus för att välja år.</p>
+      <p>Välj <strong>Spela här</strong> för att använda egna musikfiler eller din iTunes-mapp. Tryck på skivan för att spela eller pausa. Du kan också öppna låten i Spotify.</p>
+      <p>Dra skalan eller håll inne plus och minus för att välja år.</p>
       <p>Rätt år ger 100 poäng. Varje år du missar kostar 10 poäng. Du får som lägst noll.</p>
-      <p>Tryck på skivan för att pausa rörelsen. Musiken styrs separat.</p>
+      <p>Utan en vald ljudfil styr skivan bara animationen.</p>
       <label className="check"><input type="checkbox" checked={sound} onChange={switchSound}/>Ljudeffekter</label>
       <label className="check"><input type="checkbox" checked={motion} onChange={e => switchMotion(e.target.checked)}/>Rörlig skivspelare</label>
       <details>
         <summary>Spela tillsammans</summary>
-        <p>Snabbstart ger två spelare välkända hits. Välj På en enhet för musik eller historia med 1–6 spelare, eller Med mobiler för att skapa ett rum eller gå med.</p>
+        <p><strong>Snabbstart</strong> ger två spelare välkända hits. Välj <strong>På en enhet</strong> för musik eller historia med 1–6 spelare, eller <strong>Med mobiler</strong> för att skapa ett rum eller gå med.</p>
+        <p>I musikläget finns en spelare för iTunes-klipp direkt på spelplanen när klipp är tillgängliga. Låt ”Turas om som spelledare” vara av för att använda den.</p>
         <p>Placera kortet på tidslinjen. Samma år går bra på båda sidor. Vid rätt svar kan du säkra potten eller fortsätta. Vid fel förlorar du bara potten. Först till {CARDS_TO_WIN} säkra kort vinner.</p>
         <p>Med minst två spelare kan ni turas om som spelledare. Spelledaren startar låten i Spotify och döljer svaret. Nästa tur blir den som gissade ny spelledare.</p>
       </details>
