@@ -1,4 +1,5 @@
 import { memo, useEffect, useId, useRef, useState } from "react";
+import { countCenterTap } from "./centerTap";
 import { playMechanicalSound } from "../utils/sounds";
 import "./turntable.css";
 
@@ -71,6 +72,7 @@ interface Props {
 export const Turntable = memo(function Turntable({
   track, side = 0, playing, motion = motionEnabled(), controlsAudio = false, toggle,
 }: Props) {
+  const taps = useRef<number[]>([]);
   const [disc, setDisc] = useState({ track, side });
   const changing = disc.track !== track && motion;
   const on = playing && !changing && motion;
@@ -118,6 +120,16 @@ export const Turntable = memo(function Turntable({
     ? <button type="button" className={className} aria-pressed={playing && (controlsAudio || motion)}
         aria-label={controlsAudio ? (playing ? "Pausa låten" : "Spela låten") :
           playing && motion ? "Pausa skivspelaren" : "Sätt fart på skivspelaren"}
-        onClick={toggle}>{parts}</button>
+        style={{touchAction: "manipulation"}}
+        onClick={event => {
+          if (track === "intro" && !controlsAudio && event.detail > 0) {
+            const disc = event.currentTarget.querySelector(".vt-disc")?.getBoundingClientRect();
+            if (disc && countCenterTap(taps.current, performance.now(), disc, event.clientX, event.clientY)) {
+              window.location.assign("https://beatline-spelstatistik.mangelindkvist.chatgpt.site/");
+              return;
+            }
+          }
+          toggle();
+        }}>{parts}</button>
     : <div className={className} aria-hidden="true">{parts}</div>;
 });
