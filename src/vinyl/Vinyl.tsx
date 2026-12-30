@@ -103,7 +103,7 @@ export function Vinyl({ children, leave, track = "intro", side = 0, finished = f
         <p>Rätt år ger 100 poäng. Varje år du missar kostar 10 poäng. Du får som lägst noll.</p>
         <p>Utan en vald ljudfil styr spelaren bara animationen.</p>
       </details>
-      <p>Svep åt sidan på spelaren för att växla mellan vinyl, kassett och CD. Du kan också trycka på prickarna under spelaren.</p>
+      <p>Svep åt sidan på spelaren för att växla mellan vinyl, kassett och CD. Du kan också välja med prickarna. Tryck på samma prick igen för att se CD:n eller kassetten matas in på nytt.</p>
       <label className="check"><input type="checkbox" checked={sound} onChange={switchSound}/>Ljudeffekter</label>
       <label className="check"><input type="checkbox" checked={motion} onChange={e => switchMotion(e.target.checked)}/>Animationer</label>
       <a className="v-text" href={(document.getElementById("beatline-bug-report") as HTMLAnchorElement | null)?.href ?? "https://github.com/Manngez/Beatline/issues/new"}

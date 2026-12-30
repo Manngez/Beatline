@@ -1,0 +1,86 @@
+/* One coordinate space for the chassis, drawer rails and door hinge. */
+.hi-set {
+  position:relative;display:block;width:100%;aspect-ratio:3/2;container-type:inline-size;
+  perspective:156cqw;perspective-origin:50% 36%;isolation:isolate;
+}
+.hi-unit {display:block;width:100%;height:auto;filter:drop-shadow(0 1.1cqw .6cqw #030506aa) drop-shadow(0 2cqw 2cqw #02060577)}
+.hi-set:not(.hi-load) .hi-read,.hi-load .hi-track {display:none}
+.hi-level {transform-box:fill-box;transform-origin:bottom;transform:scaleY(.08)}
+.hi-lamp {opacity:.25}
+.media-picker[data-running=true] .hi-set:not(.hi-load) .hi-level {animation:hi-bounce ease-in-out infinite alternate}
+.media-picker[data-running=true] .hi-set:not(.hi-load) .hi-lamp {animation:hi-light steps(2) infinite}
+@keyframes hi-bounce {
+  0%,65% {transform:scaleY(calc(var(--peak) * .46))}
+  34%,100% {transform:scaleY(var(--peak))}
+  75% {transform:scaleY(calc(var(--peak) * .78))}
+}
+@keyframes hi-light {0%,62% {opacity:1} 63%,100% {opacity:.23}}
+
+/* The drawer slides along its own tilted plane. Its front stays upright.
+   Clip behind the slot only while the tray is sliding, not during loading. */
+.hi-opening {
+  position:absolute;inset:0;perspective:156cqw;perspective-origin:47.4% 36%;
+  clip-path:inset(67.18% 0 0);
+}
+.hi-tray {
+  position:absolute;top:67.18%;left:26.9%;width:41%;aspect-ratio:392/356;
+  transform-origin:50% 0;transform-style:preserve-3d;transform:rotateX(81deg) translateY(-100%);
+  border-radius:1cqw;background:radial-gradient(closest-side,#0c0d0e 0 21%,#393a3b 22%,#161519 26% 95%,#000 97%,#49494c 99%,#222326);
+  box-shadow:inset 0 0 0 .4cqw #060708,inset 0 0 0 .7cqw #545453;
+}
+.hi-tray .cd-disc {position:absolute;left:6%;top:1.5%;transform:translateZ(.2cqw)}
+.hi-front,.hi-door-base {
+  position:absolute;left:0;width:100%;display:grid;place-items:center;
+  font:700 2cqw/1 Barlow,sans-serif;letter-spacing:.35cqw;color:#e3ddcf;
+  background:linear-gradient(#676767,#383a3d 10%,#212224 65%,#121313 94%,#4c4a4b);
+  border-radius:.4cqw;text-shadow:0 .2cqw #060608;
+}
+.hi-front {
+  top:100%;height:15.5%;transform-origin:top;transform:rotateX(-81deg);
+  box-shadow:inset 0 0 0 .3cqw #101113,0 .5cqw .5cqw #0009;
+}
+.hi-load .hi-opening {animation:hi-shutter 3.2s linear both}
+.hi-load .hi-tray {animation:hi-rails 3.2s ease-in-out both}
+.hi-load .cd-disc {animation:hi-insert 3.2s ease-in-out both}
+@keyframes hi-shutter {
+  0%,29%,71%,100% {clip-path:inset(67.18% 0 0)}
+  30%,70% {clip-path:inset(0)}
+}
+@keyframes hi-rails {
+  0%,7%,97%,100% {transform:rotateX(81deg) translateY(-100%)}
+  29%,72% {transform:rotateX(81deg) translateY(0)}
+}
+@keyframes hi-insert {
+  0%,25% {opacity:0;transform:translate3d(-12cqw,1cqw,21cqw) rotateX(-45deg) rotateZ(-28deg)}
+  36% {opacity:1;transform:translate3d(0,0,17cqw) rotateX(-38deg) rotateZ(-8deg)}
+  46% {transform:translate3d(0,0,15cqw) rotateX(-34deg)}
+  62%,100% {opacity:1;transform:translateZ(.2cqw)}
+}
+
+/* The cassette sits behind the glass on the same bottom-hinged carrier. */
+.hi-door {
+  position:absolute;left:29.8%;top:44.4%;width:40.4%;height:37.5%;
+  transform-origin:50% 100%;transform-style:preserve-3d;
+  background:linear-gradient(130deg,#171819,#090a0b);border-radius:.7cqw;
+}
+.hi-band {position:absolute;left:5%;top:0;width:90%;transform:translateZ(.3cqw)}
+.hi-band .tape {filter:none}
+.hi-window {
+  position:absolute;inset:0;border-radius:.9cqw;box-shadow:inset 0 0 0 .3cqw #767876,inset 0 0 0 1.8cqw #262829,inset 0 0 0 2.2cqw #080a0b,inset 0 0 2cqw 2.7cqw #030607bd;
+  background:linear-gradient(122deg,#dde9ff23 15%,#f0fcff0e 46%,#d1e8f328 46.5%,#f5fbff12 61%,#03060726 61.5%),#191c1f17;
+  transform:translateZ(.6cqw);
+}
+.hi-door-base {bottom:0;height:20%;transform:translateZ(.7cqw);box-shadow:0 .4cqw .4cqw #000a}
+.hi-load .hi-door {animation:hi-hinge 2.8s ease-in-out both}
+.hi-load .hi-band {animation:hi-slide-tape 2.8s ease-in-out both}
+
+@keyframes hi-hinge {
+  0%,8%,96%,100% {transform:rotateX(0)}
+  30%,74% {transform:rotateX(-39deg)}
+}
+@keyframes hi-slide-tape {
+  0%,23% {opacity:0;transform:translate3d(-6cqw,-110%,.3cqw) rotate(-8deg)}
+  39% {opacity:1;transform:translate3d(0,-101%,.3cqw)}
+  48% {transform:translate3d(0,-96%,.3cqw)}
+  70%,100% {opacity:1;transform:translateZ(.3cqw)}
+}
