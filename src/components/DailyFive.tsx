@@ -1,3 +1,4 @@
+import { enabled, report, setCounting } from "../data/spread";
 import { useEffect, useRef, useState } from "react";
 import {
   dailyRound, dateLabel, FIRST_YEAR, LAST_YEAR, LOG_KEY, makeRound,
@@ -72,6 +73,7 @@ function Results({ songs, guesses, score }: { songs: Song[]; guesses: number[]; 
 }
 
 export function DailyFive({ day, target, mix, leave, files, setFiles }: Challenge & LibraryProps & { leave: () => void }) {
+  const [counting, setLocalCounting] = useState(enabled);
   const [log, setLog] = useState(readLog);
   const [custom] = useState(() => mix ? readMix(mix) : undefined);
   const [songs, setSongs] = useState(() => mix ? custom?.songs ?? mixRound(mix) : dailyRound(day));
@@ -134,6 +136,7 @@ export function DailyFive({ day, target, mix, leave, files, setFiles }: Challeng
     setGuesses(updated);
     setReveal(true);
     if (practice) return;
+    report(day, updated.length);
     const record: DailyRecord = { guesses: updated };
     if (updated.length === ROUND_SIZE && day === today()) record.score = total(songs, updated);
     const latest = readLog();
@@ -205,6 +208,14 @@ export function DailyFive({ day, target, mix, leave, files, setFiles }: Challeng
       </dl> : <p>{practice ? "Träning påverkar inte ditt dagsresultat." :
         isToday ? "Du kan spela klart ändå." : "Tidigare utmaningar påverkar inte din statistik."}</p>}
     </div>}
+    {!practice && <details style={{fontSize:"0.9rem",lineHeight:1.45,marginTop:"1rem"}}>
+      <summary style={{cursor:"pointer"}}>Frivillig spelstatistik{counting ? " · På" : " · Av"}</summary>
+      <p>Hjälp oss räkna spelare och omgångar. Om du vill sparar vi en slumpkod i den här webbläsaren.
+        Koden, utmaningens datum och uppgift om start eller avslut skickas till Beatlines räknare.
+        Du kan stänga av när som helst. Då tas koden bort här och tidigare statistik finns kvar.</p>
+      <label className="check"><input type="checkbox" checked={counting}
+        onChange={event => setLocalCounting(setCounting(event.target.checked))}/> Räkna mina spel</label>
+    </details>}
     {saveError && <p role="alert">Webbläsaren kan inte spara dina svar på den här enheten.</p>}
   </Vinyl>;
 }
