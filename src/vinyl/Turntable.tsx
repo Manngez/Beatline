@@ -1,5 +1,4 @@
 import { memo, useEffect, useId, useRef, useState } from "react";
-import { countCenterTap } from "./centerTap";
 import { playMechanicalSound } from "../utils/sounds";
 import "./turntable.css";
 
@@ -62,22 +61,19 @@ function useMotor(on: boolean, motion: boolean, track: string) {
 
 interface Props {
   track: string;
-  side?: number;
+  side: number;
   playing: boolean;
-  motion?: boolean;
-  controlsAudio?: boolean;
-  toggle?: () => void;
+  motion: boolean;
+  stylusSound: boolean;
 }
 
 export const Turntable = memo(function Turntable({
-  track, side = 0, playing, motion = motionEnabled(), controlsAudio = false, toggle,
+  track, side, playing, motion, stylusSound,
 }: Props) {
-  const taps = useRef<number[]>([]);
   const [disc, setDisc] = useState({ track, side });
   const changing = disc.track !== track && motion;
   const on = playing && !changing && motion;
   const rotor = useMotor(on, motion, disc.track);
-  const interactive = !!toggle;
   const [arm, setArm] = useState("");
 
   useEffect(() => {
@@ -92,16 +88,16 @@ export const Turntable = memo(function Turntable({
     const cue = window.setTimeout(() => setArm("down"), 355);
     const lower = window.setTimeout(() => {
       setArm("down tracking");
-      if (interactive && !controlsAudio) playMechanicalSound("stylus");
+      if (stylusSound) playMechanicalSound("stylus");
     }, 1180);
     return () => {
       window.clearTimeout(cue);
       window.clearTimeout(lower);
     };
-  }, [on, interactive, controlsAudio]);
+  }, [on, stylusSound]);
 
   const className = ["vt-deck", on && "on", arm, !motion && "still", changing && "changing"].filter(Boolean).join(" ");
-  const parts = <>
+  return <span className={className} aria-hidden="true">
     <span className="vt-light" />
     <span className="vt-disc">
       <span className="vt-grooves" />
@@ -115,21 +111,5 @@ export const Turntable = memo(function Turntable({
     <span className="vt-spindle" />
     <span className="vt-rest" />
     <span className="vt-arm" />
-  </>;
-  return toggle
-    ? <button type="button" className={className} aria-pressed={playing && (controlsAudio || motion)}
-        aria-label={controlsAudio ? (playing ? "Pausa låten" : "Spela låten") :
-          playing && motion ? "Pausa skivspelaren" : "Sätt fart på skivspelaren"}
-        style={{touchAction: "manipulation"}}
-        onClick={event => {
-          if (track === "intro" && !controlsAudio && event.detail > 0) {
-            const disc = event.currentTarget.querySelector(".vt-disc")?.getBoundingClientRect();
-            if (disc && countCenterTap(taps.current, performance.now(), disc, event.clientX, event.clientY)) {
-              window.location.assign("https://beatline-spelstatistik.mangelindkvist.chatgpt.site/");
-              return;
-            }
-          }
-          toggle();
-        }}>{parts}</button>
-    : <div className={className} aria-hidden="true">{parts}</div>;
+  </span>;
 });

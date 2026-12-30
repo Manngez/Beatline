@@ -1,0 +1,111 @@
+import { memo, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { playMechanicalSound } from "../utils/sounds";
+import { countCenterTap } from "./centerTap";
+import { formats, names, readFormat, saveFormat, stepFormat, swipeStep, type Format } from "./formats";
+import { Turntable, motionEnabled } from "./Turntable";
+import { Cassette } from "./Cassette";
+import { CompactDisc } from "./CompactDisc";
+import "./media.css";
+
+interface Props {
+  track: string;
+  side?: number;
+  playing: boolean;
+  motion?: boolean;
+  controlsAudio?: boolean;
+  toggle?: () => void;
+}
+
+export const MusicDeck = memo(function MusicDeck({
+  track, side = 0, playing, motion = motionEnabled(), controlsAudio = false, toggle,
+}: Props) {
+  const [format, setFormat] = useState(readFormat);
+  const surface = useRef<HTMLDivElement>(null);
+  const taps = useRef<number[]>([]);
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const moved = useRef(false);
+
+  function choose(next: Format, direction: number) {
+    if (format === next) return;
+    taps.current.length = 0;
+    setFormat(next);
+    saveFormat(next);
+    if (motion) surface.current?.animate([
+      { opacity: 0, transform: "translateX(" + direction * 24 + "%) scale(.92)" },
+      { opacity: 1, transform: "translateX(0) scale(1)" },
+    ], { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }
+  function start(event: PointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary || event.button !== 0) return;
+    moved.current = false;
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    // Capture on the button itself so a normal tap still reaches it.
+    (event.target as Element).setPointerCapture(event.pointerId);
+  }
+  function move(event: PointerEvent<HTMLDivElement>) {
+    const from = drag.current;
+    if (!from || from.id !== event.pointerId) return;
+    const dx = event.clientX - from.x, dy = event.clientY - from.y;
+    if (Math.hypot(dx, dy) > 10) moved.current = true;
+    if (motion && moved.current && Math.abs(dx) > Math.abs(dy)) {
+      event.currentTarget.style.translate = Math.max(-48, Math.min(48, dx * .32)) + "px";
+    }
+  }
+  function finish(event: PointerEvent<HTMLDivElement>) {
+    const from = drag.current;
+    if (!from || from.id !== event.pointerId) return;
+    drag.current = null;
+    event.currentTarget.style.translate = "";
+    if (event.type !== "pointerup") { moved.current = true; return; }
+    const dx = event.clientX - from.x, dy = event.clientY - from.y;
+    const step = swipeStep(dx, dy, event.currentTarget.clientWidth);
+    if (Math.hypot(dx, dy) > 10) moved.current = true;
+    if (step) choose(stepFormat(format, step), step);
+  }
+  function activate(event: MouseEvent<HTMLButtonElement>) {
+    if (event.detail > 0 && moved.current) return;
+    if (track === "intro" && !controlsAudio && event.detail > 0) {
+      const area = event.currentTarget.querySelector(".vt-disc") ?? event.currentTarget;
+      if (countCenterTap(taps.current, performance.now(), area.getBoundingClientRect(), event.clientX, event.clientY)) {
+        window.location.assign("https://beatline-spelstatistik.mangelindkvist.chatgpt.site/");
+        return;
+      }
+    }
+    playMechanicalSound("key");
+    toggle?.();
+  }
+
+  const running = playing && motion;
+  const content = format === "vinyl"
+    ? <Turntable track={track} side={side} playing={playing} motion={motion} stylusSound={!!toggle && !controlsAudio} />
+    : format === "cassette" ? <Cassette key={track} side={side} />
+    : <CompactDisc key={track} side={side} />;
+  const label = controlsAudio ? (playing ? "Pausa låten" : "Spela låten")
+    : (running ? "Pausa " : "Sätt fart på ") + {vinyl:"skivspelaren",cassette:"kassettbandet",cd:"CD-skivan"}[format];
+
+  return <div className="media-picker" role="group" aria-label="Välj musikformat"
+    data-format={format} data-running={running}
+    onKeyDown={event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const direction = event.key === "ArrowRight" ? 1 : -1;
+      const next = stepFormat(format, direction);
+      choose(next, direction);
+      if ((event.target as HTMLElement).closest(".media-dots")) {
+        event.currentTarget.querySelector<HTMLButtonElement>('[data-choice="' + next + '"]')?.focus();
+      }
+    }}>
+    <div className="media-surface" ref={surface} onPointerDown={start} onPointerMove={move}
+      onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
+      {toggle
+        ? <button type="button" className="media-toggle" onClick={activate}
+            aria-label={label} aria-pressed={playing && (controlsAudio || motion)}>{content}</button>
+        : <div role="img" aria-label={names[format]}>{content}</div>}
+    </div>
+    <div className="media-dots">
+      {formats.map((item, index) => <button key={item} type="button" data-choice={item}
+        title={names[item]} aria-label={names[item]} aria-pressed={format === item}
+        onClick={() => choose(item, Math.sign(index - formats.indexOf(format)))} />)}
+    </div>
+  </div>;
+});

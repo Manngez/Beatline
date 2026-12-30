@@ -1,0 +1,48 @@
+.media-picker {position:relative;width:100%;min-width:0;user-select:none;-webkit-user-select:none}
+.media-picker .media-surface {touch-action:pan-y pinch-zoom;cursor:grab}
+.media-surface:active {cursor:grabbing}
+.media-surface>div,.media-picker button.media-toggle {position:relative;display:grid;place-items:center;aspect-ratio:3/2;width:100%;padding:0;border:0;background:transparent;touch-action:pan-y pinch-zoom}
+.media-surface>div>*, .media-toggle>* {pointer-events:none}
+.media-picker .media-dots {display:flex;justify-content:center;margin-top:8px}
+.media-picker .media-dots button {display:grid;place-items:center;width:30px;height:26px;padding:0;cursor:pointer;background:none;border:0;touch-action:manipulation}
+.media-dots button:before {content:"";width:7px;height:7px;border-radius:50%;background:#c9c4a280;box-shadow:0 1px 2px #050907,inset 0 1px 1px #fff3}
+.media-dots button[aria-pressed=true]:before {background:#ffbb69;box-shadow:0 0 7px #ff9a395e,0 1px 1px #030604,inset 0 1px #ffdf97}
+.media-dots button:hover:before {background:#fff0ce}
+.media-picker button:focus-visible {outline:2px solid #ffc06d;outline-offset:1px;border-radius:6px}
+.jb-room main .media-dots button[data-choice] {min-height:26px;box-shadow:none!important;border:0!important;background:none!important}
+.jb-player .media-picker {width:min(72%,245px,31svh);margin:10px auto 0}
+.vinyl .machine .media-picker {margin-bottom:-28px}
+@media(max-width:849px) {
+  .vinyl.playing .machine .media-picker {margin-bottom:-12px}
+}
+@media(max-height:610px) and (max-width:659px) {
+  .vinyl:not(.playing) .machine .media-picker {margin-bottom:-15px}
+}
+.tape {display:block;width:100%;height:auto;filter:drop-shadow(0 5px 2px #0009) drop-shadow(0 10px 12px #0006)}
+.tape-reel {transform-origin:0 0;animation:media-turn 2.45s linear infinite paused}
+.tape-reel.take-up {animation-duration:1.82s}
+.cd-disc {position:relative;display:block;width:66.6667%;aspect-ratio:1;border-radius:50%;filter:drop-shadow(0 4px 1px #06120fb8) drop-shadow(0 9px 10px #0007)}
+.cd-silver,.cd-print,.cd-hub {position:absolute;display:block;inset:0;width:100%;height:100%;border-radius:50%}
+.cd-silver {
+  background:
+    radial-gradient(closest-side,transparent 0 32%,#585969a6 32.3%,#ffffffb0 32.9%,transparent 33.4% 95.5%,#54566caa 96%,#fffc 96.6%,#828488 97.4%,#e0e6ea 98.3%,#4a505b 99.3%,#eefeff),
+    repeating-radial-gradient(closest-side,#53576a0e 0 .35px,transparent 1px 2px),
+    conic-gradient(from 6deg,
+      #a3a1a2,#f8f6e8 25deg,#bdd9df 33deg,#95eee9 38deg,#f9f9ee 44deg,
+      #f7d9eb 51deg,#c1afe3 57deg,#999ab2 65deg,#85898e 78deg,#bcbcbc 100deg,
+      #eff3fb 116deg,#f8f7da 124deg,#ffbe9a 130deg,#efacc4 136deg,#d9bcf6 140deg,#a3d8f6 146deg,
+      #97eddb 151deg,#d8e6d5 157deg,#abaeb3 166deg,#727685 186deg,#bdc3cf 204deg,#ecefff 210deg,
+      #b1dbf7 215deg,#8fecd9 220deg,#f0ffc8 225deg,#ffdd8e 231deg,#f9b398 236deg,#d490ae 243deg,
+      #bcadcf 250deg,#dedce3 263deg,#f9f9f9 279deg,#bfbcb8 296deg,#9396a4 306deg,#bcc9d5 314deg,
+      #daf0ff 319deg,#effedf 324deg,#fbddaa 328deg,#eebbce 334deg,#baaec8 340deg,#a3a1a2);
+  mask-image:radial-gradient(closest-side,transparent 0 26%,black 26.4%);
+}
+.cd-print {animation:media-turn 4.8s linear infinite paused;opacity:.94}
+.cd-hub {
+  background:
+    radial-gradient(closest-side,transparent 0 11.6%,#080909 12.2%,#eff3ff 12.7%,#c9cecf88 13.6%,#151f244d 14.2%,transparent 15% 23%,#ebeaff77 23.5%,#0a1a1f99 24%,#dfdeed 25%,#e1e2d4 26%,#999ca6 26.6%,#fff 27%,transparent 27.5% 29%,#676c7a 29.5%,#eee 30%,#5e6572 30.5%,#36363b 31.7%,#fbfcff 32%,transparent 32.5%),
+    conic-gradient(#ffffff44,#777b8888,#fbffffa1,#6a6c7544,#e9e9ef99,#ffffff44);
+  mask-image:radial-gradient(closest-side,transparent 0 11.8%,black 12% 32%,transparent 32.5%);
+}
+.media-picker[data-running=true] :is(.tape-reel,.cd-print) {animation-play-state:running}
+@keyframes media-turn {to {transform:rotate(360deg)}}

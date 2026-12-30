@@ -134,7 +134,6 @@
 .vinyl dialog .v-text {display:flex;align-items:center;width:fit-content;font-size:.9rem}
 .vinyl dialog summary {cursor:pointer;font-weight:700;padding-block:12px}
 .vinyl label.check {cursor:pointer}
-.vinyl button.vt-deck {touch-action:manipulation}
 .vinyl:not(.still) :is(#track,#front,#finish,.five-reveal) {animation:vinyl-appear .24s ease-out}
 @keyframes vinyl-appear {from {opacity:0;transform:translateY(6px)}}
 @media (max-width:849px) and (max-height:730px) {
@@ -153,7 +152,7 @@
 
 
 @media (max-width:659px) and (max-height:610px) {
-  .vinyl:not(.playing) .machine {width:min(100%,41svh)}
+  .vinyl:not(.playing) .machine {width:min(100%,36svh)}
   .vinyl #controls {margin-top:24px}
   .vinyl #front h2 {font-size:2rem}
   .vinyl .modes {margin-top:13px}

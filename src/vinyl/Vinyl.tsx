@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CARDS_TO_WIN } from "../types";
-import { motionEnabled, Turntable } from "./Turntable";
+import { motionEnabled } from "./Turntable";
+import { MusicDeck } from "./MusicDeck";
 import { playMechanicalSound, setVinylSound, vinylSoundEnabled } from "../utils/sounds";
 
 export function Marquee() {
@@ -60,7 +61,7 @@ export function Vinyl({ children, leave, track = "intro", side = 0, finished = f
 
   return <div role="main" className={"vinyl" + (leave ? " playing five" : "") + (!motion ? " still" : "")}
     onClickCapture={event => {
-      if ((event.target as Element).closest("button:not(.knob,#sound)")) playMechanicalSound("key");
+      if ((event.target as Element).closest("button:not(.knob,#sound,.media-toggle)")) playMechanicalSound("key");
     }}>
     <div id="stage">
       <header>
@@ -79,7 +80,7 @@ export function Vinyl({ children, leave, track = "intro", side = 0, finished = f
       </header>
       <div className="v-layout">
         <div className="machine">
-          <Turntable track={track} side={side} playing={player?.playing ?? (!paused && !finished)}
+          <MusicDeck track={track} side={side} playing={player?.playing ?? (!paused && !finished)}
             motion={motion} controlsAudio={!!player}
             toggle={finished ? undefined : player?.toggle ?? (() => motion ? setPaused(v => !v) : switchMotion(true))} />
         </div>
@@ -97,13 +98,14 @@ export function Vinyl({ children, leave, track = "intro", side = 0, finished = f
       <details open={!!leave}>
         <summary>Dagens fem och Egen mix</summary>
         <p><strong>Dagens fem</strong> ger dig fem nya låtar vid midnatt svensk tid. Välj <strong>Egen mix</strong> för att öva på en kategori.</p>
-        <p>Välj <strong>Spela här</strong> för att använda egna musikfiler eller din iTunes-mapp. Tryck på skivan för att spela eller pausa. Du kan också öppna låten i Spotify.</p>
+        <p>Välj <strong>Spela här</strong> för att använda egna musikfiler eller din iTunes-mapp. Tryck på spelaren för att spela eller pausa. Du kan också öppna låten i Spotify.</p>
         <p>Dra skalan eller håll inne plus och minus för att välja år.</p>
         <p>Rätt år ger 100 poäng. Varje år du missar kostar 10 poäng. Du får som lägst noll.</p>
-        <p>Utan en vald ljudfil styr skivan bara animationen.</p>
+        <p>Utan en vald ljudfil styr spelaren bara animationen.</p>
       </details>
+      <p>Svep åt sidan på spelaren för att växla mellan vinyl, kassett och CD. Du kan också trycka på prickarna under spelaren.</p>
       <label className="check"><input type="checkbox" checked={sound} onChange={switchSound}/>Ljudeffekter</label>
-      <label className="check"><input type="checkbox" checked={motion} onChange={e => switchMotion(e.target.checked)}/>Rörlig skivspelare</label>
+      <label className="check"><input type="checkbox" checked={motion} onChange={e => switchMotion(e.target.checked)}/>Animationer</label>
       <a className="v-text" href={(document.getElementById("beatline-bug-report") as HTMLAnchorElement | null)?.href ?? "https://github.com/Manngez/Beatline/issues/new"}
         target="_blank" rel="noreferrer">Rapportera ett fel</a>
     </Sheet>}

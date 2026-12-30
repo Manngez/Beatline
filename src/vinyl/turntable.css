@@ -1,4 +1,4 @@
-.vt-deck,.vinyl button.vt-deck{background:#2b160a url("./walnut.webp") center / cover no-repeat;border:none;padding:0;position:relative;isolation:isolate;width:100%;aspect-ratio:3/2;display:block;border-radius:4.7%/6.5%;box-shadow:0 .12em .06em #271309,0 .4em 0 #3f2213,0 .47em .09em #130e09,0 .84em .7em #0007,0 1.15em 2.3em #050b0a7d;outline-offset:9px;user-select:none;container-type:inline-size}
+.vt-deck{background:#2b160a url("./walnut.webp") center / cover no-repeat;border:none;padding:0;position:relative;isolation:isolate;width:100%;aspect-ratio:3/2;display:block;border-radius:4.7%/6.5%;box-shadow:0 .12em .06em #271309,0 .4em 0 #3f2213,0 .47em .09em #130e09,0 .84em .7em #0007,0 1.15em 2.3em #050b0a7d;outline-offset:9px;user-select:none;container-type:inline-size}
 .vt-rest,.vt-arm,.vt-rotor,.vt-grooves,.vt-shine{width:100%;height:100%;position:absolute;inset:0;display:block;pointer-events:none}
 .vt-deck:after{content:'';pointer-events:none;position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 2px #fbb26b6b,inset 0 -3px 4px #160804a1}
 .vt-disc{position:absolute;left:5.48%;top:5.72%;width:57.86%;aspect-ratio:1;border-radius:50%;background:#090909;box-shadow:0 2px 3px #000b,0 0 0 1px #000;pointer-events:none;transform-origin:50% 50%;will-change:transform}
@@ -37,4 +37,3 @@
   36% {transform:translate(-3%,-4%) scale(1.06)}
   to {transform:translate(-125%,-14%) scale(1.08);opacity:0}
 }
-.jb-player .vt-deck {width:min(72%,245px,31svh);margin:10px auto 16px}
