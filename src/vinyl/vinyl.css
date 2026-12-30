@@ -35,6 +35,9 @@
 .vinyl .pair{gap:12px;margin-top:18px}
 .vinyl #front .pair .v-key{flex:1;min-width:0;white-space:nowrap}
 .vinyl #start .v-icon{width:1.06em;height:1.06em}
+.vinyl #start{line-height:1.15;padding-block:9px}
+.vinyl #start small{display:block;font:400 .85rem DM,Arial,sans-serif;margin-top:2px}
+.vinyl .modes small{display:block;font:400 .75rem Mono,monospace;color:var(--gold)}
 .vinyl .v-text{display:block;min-height:44px;margin:14px auto 0;color:var(--light);font-weight:bold;text-decoration:underline;text-underline-offset:4px}
 .vinyl #game .info{justify-content:space-between;font-size:.88rem;letter-spacing:.055em}
 .vinyl #score{text-transform:none;font-weight:400;text-align:right}
@@ -107,7 +110,7 @@
   .vinyl .v-layout{display:grid;grid-template-columns:1.32fr 1fr;align-items:center;gap:clamp(38px,5vw,82px)}
   .vinyl.playing .machine{width:100%}
   .vinyl #controls,.vinyl.playing #controls{margin:0}
-  .vinyl #front h2{font-size:clamp(2.8rem,4.7vw,3.5rem)}
+  .vinyl #front h2{font-size:clamp(2.4rem,4.7vw,3.5rem)}
   .vinyl #game #song{font-size:2.1rem}
   .vinyl #game #song.long{font-size:1.65rem}
 }
@@ -150,7 +153,7 @@
 
 
 @media (max-width:659px) and (max-height:610px) {
-  .vinyl:not(.playing) .machine {width:min(100%,42svh)}
+  .vinyl:not(.playing) .machine {width:min(100%,41svh)}
   .vinyl #controls {margin-top:24px}
   .vinyl #front h2 {font-size:2rem}
   .vinyl .modes {margin-top:13px}

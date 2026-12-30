@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { dateLabel, LOG_KEY, mixKeys, mixPool, mixes, readLog, readMix, ROUND_SIZE, stats, today, type Mix } from "../data/five";
+import { CARDS_TO_WIN } from "../types";
 import { Icon, Sheet, Vinyl } from "../vinyl/Vinyl";
 
 type Mode = "local" | "online" | "daily";
@@ -31,30 +32,31 @@ export function StartOverlay({ choose, quickStart }: Props) {
   const action = record?.score !== undefined ? "Visa resultat" : record?.guesses.length ? "Fortsätt" : "Spela nu";
   return <Vinyl>
     <div id="front">
-      <div className="stamp">{new Date(day + "T12:00Z").toLocaleDateString("sv-SE", {
-        timeZone: "Europe/Stockholm", weekday:"long", day:"numeric", month:"long",
-      })}</div>
-      <h2>Dagens fem</h2>
-      <p id="subtitle">{record?.score !== undefined ? "Du fick " + record.score + " av 500 poäng." :
-        record?.guesses.length ? record.guesses.length + " av " + ROUND_SIZE + " låtar klara" : "Fem låtar. Vilka år kom de?"}</p>
-      <button className="v-key primary" id="start" onClick={() => choose("daily")} aria-label={action + " · Dagens fem"}>
+      <div className="stamp">Musikspelet</div>
+      <h2>När kom låten?</h2>
+      <p id="subtitle">Först till {CARDS_TO_WIN} kort på tidslinjen vinner.</p>
+      <button className="v-key primary" id="start" onClick={() => choose("local")}>
         <Icon><path d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z" fill="currentColor" stroke="none"/></Icon>
-        {action}
+        <span>Spela Beatline<small>1–6 spelare på en enhet</small></span>
       </button>
       <div className="pair">
-        <button className="v-key" onClick={() => setSheet("mix")}>
-          <Icon><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.7"/><path d="M5.5 12A6.5 6.5 0 0 1 12 5.5M18.5 12A6.5 6.5 0 0 1 12 18.5"/></Icon>
-          Egen mix
+        <button className="v-key" onClick={() => choose("online")} title="Skapa eller gå med i rum">
+          <Icon><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></Icon>
+          Med mobiler
         </button>
-        <button className="v-key" onClick={() => setSheet("stats")}>
-          <Icon><path d="M3 20V10H8V20M10 20V4H15V20M17 20V14H22V20M2 20H23"/></Icon>
-          Resultat
+        <button className="v-key" onClick={quickStart} title="Välkända hits för två">
+          <Icon><path d="M2 5l10 7-10 7zM12 5l10 7-10 7z" fill="currentColor" stroke="none"/></Icon>
+          Snabbstart
         </button>
       </div>
-      <nav className="modes" aria-label="Fler spelsätt">
-        <button onClick={quickStart} title="Välkända hits för två">Snabbstart</button>
-        <button onClick={() => choose("local")} title="Musik eller historia för 1–6 spelare">På en enhet</button>
-        <button onClick={() => choose("online")} title="Skapa eller gå med i rum">Med mobiler</button>
+      <nav className="modes" aria-label="Fler spelsätt och resultat">
+        <button onClick={() => choose("daily")} aria-label={"Dagens fem · " + action}>
+          Dagens fem
+          {record?.score !== undefined ? <small>{record.score} p</small> :
+            record?.guesses.length ? <small>{record.guesses.length}/{ROUND_SIZE}</small> : null}
+        </button>
+        <button onClick={() => setSheet("mix")}>Egen mix</button>
+        <button onClick={() => setSheet("stats")}>Resultat</button>
       </nav>
     </div>
     {sheet === "mix" && <Sheet title="Egen mix" close={() => setSheet(null)}>
