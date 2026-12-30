@@ -1,9 +1,10 @@
-import { memo, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { memo, useRef, useState, type RefObject, type MouseEvent, type PointerEvent } from "react";
 import { playMechanicalSound } from "../utils/sounds";
 import { countCenterTap } from "./centerTap";
 import { formats, names, readFormat, saveFormat, stepFormat, swipeStep, type Format } from "./formats";
 import { Turntable, motionEnabled } from "./Turntable";
 import { Stereo } from "./Stereo";
+import { Winamp } from "./Winamp";
 import "./media.css";
 
 interface Props {
@@ -11,12 +12,13 @@ interface Props {
   side?: number;
   playing: boolean;
   motion?: boolean;
+  audioRef?: RefObject<HTMLAudioElement | null>;
   controlsAudio?: boolean;
   toggle?: () => void;
 }
 
 export const MusicDeck = memo(function MusicDeck({
-  track, side = 0, playing, motion = motionEnabled(), controlsAudio = false, toggle,
+  track, side = 0, playing, motion = motionEnabled(), controlsAudio = false, audioRef, toggle,
 }: Props) {
   const [format, setFormat] = useState(readFormat);
   const [reload, setReload] = useState(0);
@@ -25,9 +27,11 @@ export const MusicDeck = memo(function MusicDeck({
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const moved = useRef(false);
 
+  const canReload = motion && (format === "cd" || format === "cassette");
+
   function choose(next: Format, direction: number) {
     if (format === next) {
-      if (motion && next !== "vinyl") setReload(n => n + 1);
+      if (canReload) setReload(n => n + 1);
       return;
     }
     taps.current.length = 0;
@@ -81,9 +85,11 @@ export const MusicDeck = memo(function MusicDeck({
   const running = playing && motion;
   const content = format === "vinyl"
     ? <Turntable track={track} side={side} playing={playing} motion={motion} stylusSound={!!toggle && !controlsAudio} />
+    : format === "winamp"
+    ? <Winamp key={track} side={side} playing={playing} motion={motion} audioRef={audioRef} />
     : <Stereo key={format + ":" + track + ":" + motion + ":" + reload} format={format} side={side} motion={motion} playing={playing}/>;
   const label = controlsAudio ? (playing ? "Pausa låten" : "Spela låten")
-    : (running ? "Pausa " : "Sätt fart på ") + {vinyl:"skivspelaren",cassette:"kassettspelaren",cd:"CD-spelaren"}[format];
+    : (running ? "Pausa " : "Sätt fart på ") + {vinyl:"skivspelaren",cassette:"kassettspelaren",cd:"CD-spelaren",winamp:"Winamp"}[format];
 
   return <div className="media-picker" role="group" aria-label="Välj musikformat"
     data-format={format} data-running={running}
@@ -107,7 +113,7 @@ export const MusicDeck = memo(function MusicDeck({
     <div className="media-dots">
       {formats.map((item, index) => <button key={item} type="button" data-choice={item}
         title={names[item]} aria-label={names[item]}
-        aria-description={motion && format === item && item !== "vinyl" ? "Visa inmatningen igen" : undefined} aria-pressed={format === item}
+        aria-description={canReload && format === item ? "Visa inmatningen igen" : undefined} aria-pressed={format === item}
         onClick={() => choose(item, Math.sign(index - formats.indexOf(format)))} />)}
     </div>
   </div>;

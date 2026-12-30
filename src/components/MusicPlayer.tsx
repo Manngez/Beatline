@@ -217,7 +217,7 @@ export function MusicPlayer({
 
   return (
     <div className={"glass-panel jb-player "+(playing?"is-playing":"")}>
-      {playLocal && <MusicDeck track={song.id} playing={playing} />}
+      {playLocal && <MusicDeck track={song.id} playing={playing} audioRef={audioRef} />}
       {playLocal ? (
         <div className="jb-grille jb-controls flex items-center gap-4">
           <button

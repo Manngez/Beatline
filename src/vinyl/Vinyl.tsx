@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { CARDS_TO_WIN } from "../types";
 import { motionEnabled } from "./Turntable";
 import { MusicDeck } from "./MusicDeck";
@@ -37,7 +37,7 @@ interface Props {
   track?: string;
   side?: number;
   finished?: boolean;
-  player?: { playing: boolean; toggle: () => void };
+  player?: { ref: RefObject<HTMLAudioElement | null>; playing: boolean; toggle: () => void };
   children: ReactNode;
 }
 
@@ -81,7 +81,7 @@ export function Vinyl({ children, leave, track = "intro", side = 0, finished = f
       <div className="v-layout">
         <div className="machine">
           <MusicDeck track={track} side={side} playing={player?.playing ?? (!paused && !finished)}
-            motion={motion} controlsAudio={!!player}
+            motion={motion} controlsAudio={!!player} audioRef={player?.ref}
             toggle={finished ? undefined : player?.toggle ?? (() => motion ? setPaused(v => !v) : switchMotion(true))} />
         </div>
         <div id="controls">{children}</div>
@@ -103,7 +103,7 @@ export function Vinyl({ children, leave, track = "intro", side = 0, finished = f
         <p>Rätt år ger 100 poäng. Varje år du missar kostar 10 poäng. Du får som lägst noll.</p>
         <p>Utan en vald ljudfil styr spelaren bara animationen.</p>
       </details>
-      <p>Svep åt sidan på spelaren för att växla mellan vinyl, kassett och CD. Du kan också välja med prickarna. Tryck på samma prick igen för att se CD:n eller kassetten matas in på nytt.</p>
+      <p>Svep åt sidan på spelaren för att växla mellan vinyl, kassett, CD och Winamp. Du kan också välja med prickarna. Tryck på samma prick igen för att se CD:n eller kassetten matas in på nytt.</p>
       <label className="check"><input type="checkbox" checked={sound} onChange={switchSound}/>Ljudeffekter</label>
       <label className="check"><input type="checkbox" checked={motion} onChange={e => switchMotion(e.target.checked)}/>Animationer</label>
       <a className="v-text" href={(document.getElementById("beatline-bug-report") as HTMLAnchorElement | null)?.href ?? "https://github.com/Manngez/Beatline/issues/new"}

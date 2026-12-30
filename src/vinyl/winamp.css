@@ -1,0 +1,28 @@
+.wa-player {
+  display:block;width:100%;height:auto;
+  font:700 10px Barlow,Arial,sans-serif;
+  filter:drop-shadow(0 1px 1px #000) drop-shadow(0 6px 6px #03060780);
+}
+.wa-player[data-motion=true] {animation:wa-open .42s ease-out}
+.wa-player[data-motion=true][data-playing=true] .wa-bar {
+  animation-name:wa-meter;animation-timing-function:steps(6);animation-iteration-count:infinite;
+}
+.wa-player[data-playing=false] .wa-bar {transform:translateY(21px)}
+.wa-player[data-motion=true] .wa-scroll {animation:wa-scroll 10s linear infinite paused}
+.wa-player[data-playing=true] .wa-scroll {animation-play-state:running}
+@keyframes wa-scroll {
+  0%,12% {transform:translateX(0)}
+  100% {transform:translateX(-324px)}
+}
+@keyframes wa-meter {
+  0%,100% {transform:translateY(2px)}
+  17% {transform:translateY(-2px)}
+  45% {transform:translateY(7px)}
+  76% {transform:translateY(0)}
+  85% {transform:translateY(4px)}
+}
+@keyframes wa-open {
+  from {transform:scaleY(.04);opacity:.2}
+  55% {transform:scaleY(1.02)}
+  to {transform:scaleY(1);opacity:1}
+}

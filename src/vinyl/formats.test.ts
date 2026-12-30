@@ -8,8 +8,10 @@ it("swipes in both directions and wraps at either end", () => {
   const right = swipeStep(80, 10, 340);
   expect(stepFormat("vinyl", left)).toBe("cassette");
   expect(stepFormat("cassette", left)).toBe("cd");
-  expect(stepFormat("cd", left)).toBe("vinyl");
-  expect(stepFormat("vinyl", right)).toBe("cd");
+  expect(stepFormat("cd", left)).toBe("winamp");
+  expect(stepFormat("winamp", left)).toBe("vinyl");
+  expect(stepFormat("vinyl", right)).toBe("winamp");
+  expect(stepFormat("winamp", right)).toBe("cd");
   expect(stepFormat("cd", right)).toBe("cassette");
   expect(stepFormat("cassette", right)).toBe("vinyl");
 });
@@ -31,6 +33,8 @@ it("remembers a valid choice and falls back to vinyl when storage is invalid or 
   expect(readFormat()).toBe("vinyl");
   saveFormat("cd");
   expect(readFormat()).toBe("cd");
+  saveFormat("winamp");
+  expect(readFormat()).toBe("winamp");
   values.set("beatline.player.format", "invalid");
   expect(readFormat()).toBe("vinyl");
   vi.stubGlobal("localStorage", undefined);
