@@ -3,10 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Song } from "../types";
 import {
   resolvePreview,
-  spotifySearchUrl,
-  youtubeSearchUrl,
   type PreviewResult,
 } from "../utils/musicPreview";
+import { spotifyAppUrl, youtubeSearchUrl } from "../utils/songLinks";
 import { cn } from "../utils/cn";
 
 export type AudioStatus = "loading" | "ready" | "error" | "idle";
@@ -302,7 +301,7 @@ export function MusicPlayer({
       {showExternalLinks && song && (
         <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4">
           <a
-            href={spotifySearchUrl(song)}
+            href={spotifyAppUrl(song)}
             target="_blank"
             rel="noreferrer"
             className="rounded-full bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/25"

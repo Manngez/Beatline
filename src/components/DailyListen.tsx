@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ALL_SONGS } from "../data/songs";
 import type { Song } from "../types";
-import { spotifyAppUrl } from "../utils/songLinks";
+import { spotifyAppUrl, spotifyTrackId } from "../utils/songLinks";
 import { filesForRound } from "../utils/roundFiles";
 
 export interface LibraryProps {
@@ -63,6 +63,7 @@ interface Props extends LibraryProps {
 
 export function DailyListen({ song, files, setFiles, player }: Props) {
   const [message, setMessage] = useState("");
+  const spotifyLabel = spotifyTrackId(song) ? "Öppna i Spotify" : "Sök i Spotify";
   const picker = useRef<HTMLDetailsElement>(null);
 
   function choose(input: HTMLInputElement, folder: boolean) {
@@ -108,8 +109,8 @@ export function DailyListen({ song, files, setFiles, player }: Props) {
     </details>
     {(!player || player.failed) &&
       <a className="five-listen" id="spotify" href={spotifyAppUrl(song)} target="_blank" rel="noreferrer"
-        aria-label={`Öppna i Spotify och sök efter ${song.title} med ${song.artist}`}>
-        Öppna i Spotify
+        aria-label={`${spotifyLabel} – ${song.title} med ${song.artist}`}>
+        {spotifyLabel}
       </a>}
   </div>;
 }

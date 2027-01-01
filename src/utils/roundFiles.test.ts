@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALL_SONGS } from "../data/songs";
 import { filesForRound } from "./roundFiles";
-import { spotifyAppUrl } from "./songLinks";
 
 const card = (n: number) => ALL_SONGS.find(s => s.id === "card-" + n)!;
 const song = card(352);
@@ -49,9 +48,5 @@ describe("music for daily questions", () => {
       inFolder("Toploader/Onka/01 Dancing in the Moonlight.m4a"),
       inFolder("ABBA/Live/01 Dancing Queen (Live).m4a")], round).size).toBe(0);
     expect(filesForRound([track, inFolder("ABBA/Gold/01 Dancing Queen.m4a")], round).size).toBe(0);
-  });
-
-  it("keeps the artist in the search even with a long subtitle", () => {
-    expect(decodeURIComponent(spotifyAppUrl(song))).toBe("https://open.spotify.com/search/Dancing in the Moonlight Thin Lizzy");
   });
 });

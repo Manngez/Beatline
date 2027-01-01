@@ -1,6 +1,6 @@
 # Beatlines låtkatalog
 
-Den aktiva katalogen i `musicLibrary.json` innehåller 351 låtar. Varje kort har fyra fält.
+Den aktiva katalogen i `musicLibrary.json` innehåller 353 låtar. Varje kort har fyra fält.
 
 | Fält | Innehåll |
 | --- | --- |
@@ -10,6 +10,12 @@ Den aktiva katalogen i `musicLibrary.json` innehåller 351 låtar. Varje kort ha
 | year | Årtalet för den aktuella artistens version |
 
 Kort 1–308 kommer från den första listan. Kort 309 är [Cheek to Cheek av Sahara Hotnights](https://music.apple.com/us/song/1073986323) från 2007. Länkar, videotitlar, kontrollsummor och ljud ingår inte i katalogen. Spelkorten använder `card-` följt av kortnumret. Låtar med samma titel och olika artister har egna kort.
+
+## Spotify
+
+I `spotifyTracks.json` finns ett spår-id per kombination av artist och titel. Använd exakt samma stavning som i låtkatalogen och skilj fälten med ` – `. När en låt läggs till eller ändras, kontrollera artist och version och kopiera de 22 tecknen efter `/track/` i delningslänken. Utelämna frågetecknet och allt som följer.
+
+Knappar, kopierade länkar och QR-koder använder samma spår. Om en spelledare har en äldre version av spelet och får en okänd låt från värden visas en sökning som reserv.
 
 ## Årtal och namn
 
@@ -22,7 +28,7 @@ Stavning, artistuppgifter och årtal har jämförts med utgivningsuppgifter. Utg
 
 ## Urval
 
-Snabbstart använder 221 låtar från **Välkända hits**. I **På en enhet** och **Med mobiler** kan alla 351 kort dras. **Rensa** återställer hela urvalet. Svårighet och genrer är uppskattningar. **Före 1960** samlar de tidigaste årtiondena.
+Snabbstart använder 223 låtar från **Välkända hits**. I **På en enhet** och **Med mobiler** kan alla 353 kort dras. **Rensa** återställer hela urvalet. Svårighet och genrer är uppskattningar. **Före 1960** samlar de tidigaste årtiondena.
 
 I `songTags.ts` finns kortnummer för teman och nivåer. I `songs.ts` kombineras de till låtlistor och filter. Val i samma grupp breddar urvalet. Val i olika grupper begränsar det. Samma kort räknas bara en gång även om det ingår i flera listor.
 

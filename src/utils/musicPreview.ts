@@ -145,7 +145,6 @@ export async function resolvePreview(song: Song): Promise<PreviewResult | null> 
   return null;
 }
 
-export { spotifySearchUrl, youtubeSearchUrl } from "./songLinks";
 
 /** Test that an audio URL actually plays */
 export function probeAudio(url: string, timeoutMs = 8000): Promise<boolean> {

@@ -4,6 +4,7 @@ import {
   LINK_SERVICE_META,
   qrImageUrl,
   songLinkForService,
+  spotifyTrackId,
   type SongLinkService,
 } from "../utils/songLinks";
 import { cn } from "../utils/cn";
@@ -171,6 +172,7 @@ export function SongQrCard({
                 style={{ background: LINK_SERVICE_META[service].color }}
               />
               <img
+                key={link}
                 src={qrImageUrl(link, 220)}
                 alt="QR-kod till låten"
                 className="relative h-52 w-52 rounded-2xl bg-white p-3 shadow-2xl"
@@ -178,7 +180,9 @@ export function SongQrCard({
             </div>
 
             <p className="text-center text-[11px] leading-relaxed text-white/40">
-              {LINK_SERVICE_META[service].hint}
+              {service === "spotify" && !spotifyTrackId(song)
+                ? "Direktlänk saknas. Öppnar en sökning i Spotify."
+                : LINK_SERVICE_META[service].hint}
               <br />
               <span className="text-white/30">
                 Titel kan synas i appen – vänd bort skärmen om det spoilar.

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Song } from "../types";
 import type { DjAction } from "../utils/participantState";
-import { qrImageUrl, spotifyAppUrl } from "../utils/songLinks";
+import { qrImageUrl, spotifyAppUrl, spotifyTrackId } from "../utils/songLinks";
 
 export function DjOption({ active, change }: {
   active: boolean;
@@ -44,6 +44,7 @@ export function DjPanel({ dj, guesser, track, shared, remaining, onAction }: DjP
   </section>;
 
   const link = spotifyAppUrl(track);
+  const direct = !!spotifyTrackId(track);
   return <section className="dj-panel">
     <small>Bara för {dj} · Spelledare</small>
     <div className="dj-track">
@@ -54,7 +55,7 @@ export function DjPanel({ dj, guesser, track, shared, remaining, onAction }: DjP
       </div>
     </div>
     <a className="dj-search" href={link} target="_blank" rel="noreferrer">
-      Sök i Spotify <span aria-hidden="true">↗</span>
+      {direct ? "Öppna i Spotify" : "Sök i Spotify"} <span aria-hidden="true">↗</span>
     </a>
     <details onToggle={event => {
       setShowQr(event.currentTarget.open);
@@ -64,7 +65,7 @@ export function DjPanel({ dj, guesser, track, shared, remaining, onAction }: DjP
       {showQr && (qrFailed ?
         <p role="alert">Koden gick inte att ladda. Sök på titeln och artisten i Spotify.</p> :
         <>
-          <img className="mx-auto my-3 w-48 max-w-full bg-white p-2" alt="QR-kod till sökningen i Spotify"
+          <img className="mx-auto my-3 w-48 max-w-full bg-white p-2" alt={direct ? "QR-kod till låten i Spotify" : "QR-kod till sökningen i Spotify"}
             src={qrImageUrl(link, 300)} referrerPolicy="no-referrer" onError={() => setQrFailed(true)} />
           <p>Skanna med mobilen som är kopplad till högtalaren. Håll skärmen vänd från den som gissar.</p>
         </>)}

@@ -1,14 +1,22 @@
+import spotifyTracks from "../data/spotifyTracks.json";
 import type { Song } from "../types";
 
 export type SongLinkService = "spotify" | "youtube" | "apple";
 
-export function spotifySearchUrl(song: Song): string {
-  const q = encodeURIComponent(`track:${song.title} artist:${song.artist}`);
-  return `https://open.spotify.com/search/${q}`;
+// A remote DJ gets only title and artist. Use the same exact pair everywhere,
+// including for titles shared by multiple artists.
+const spotifyIds = new Map(Object.entries(spotifyTracks));
+type Track = Pick<Song, "title" | "artist">;
+
+export function spotifyTrackId(song: Track) {
+  return spotifyIds.get(`${song.artist} – ${song.title}`);
 }
 
-/** Deep link that prefers the Spotify app on mobile */
-export function spotifyAppUrl(song: Pick<Song, "title" | "artist">): string {
+export function spotifyAppUrl(song: Track): string {
+  const id = spotifyTrackId(song);
+  if (id) return `https://open.spotify.com/track/${id}`;
+
+  // A host with a newer catalogue may send an unknown track to an older DJ.
   const title = song.title.length > 45 ? song.title.split(" (")[0] : song.title;
   const q = encodeURIComponent(`${title} ${song.artist}`);
   return `https://open.spotify.com/search/${q}`;
@@ -47,7 +55,7 @@ export const LINK_SERVICE_META: Record<
     label: "Spotify",
     emoji: "🟢",
     color: "#1DB954",
-    hint: "Öppnar en sökning i Spotify. Starta låten där.",
+    hint: "Öppnar låten i Spotify. Tryck på spela om den inte startar direkt.",
   },
   youtube: {
     label: "YouTube",
