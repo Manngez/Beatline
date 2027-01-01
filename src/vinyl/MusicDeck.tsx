@@ -6,6 +6,7 @@ import { Turntable, motionEnabled } from "./Turntable";
 import { Stereo } from "./Stereo";
 import { Winamp } from "./Winamp";
 import { MiniDisc } from "./MiniDisc";
+import { ReelDeck } from "./ReelDeck";
 import "./media.css";
 
 interface Props {
@@ -92,6 +93,8 @@ export const MusicDeck = memo(function MusicDeck({
         return <Turntable {...playerProps} track={track} stylusSound={!!toggle && !controlsAudio}/>;
       case "winamp":
         return <Winamp {...playerProps} key={track} audioRef={audioRef}/>;
+      case "reel":
+        return <ReelDeck key={track} playing={playing} motion={motion} audioRef={audioRef}/>;
       case "minidisc":
         return <MiniDisc {...playerProps} key={loadKey} audioRef={audioRef}/>;
       default:
@@ -100,7 +103,7 @@ export const MusicDeck = memo(function MusicDeck({
   }
   const content = renderPlayer();
   const label = controlsAudio ? (playing ? "Pausa låten" : "Spela låten")
-    : (running ? "Pausa " : "Sätt fart på ") + {vinyl:"skivspelaren",cassette:"kassettspelaren",cd:"CD-spelaren",winamp:"Winamp",minidisc:"MiniDisc-spelaren"}[format];
+    : (running ? "Pausa " : "Sätt fart på ") + {vinyl:"skivspelaren",cassette:"kassettspelaren",cd:"CD-spelaren",winamp:"Winamp",minidisc:"MiniDisc-spelaren",reel:"rullbandspelaren"}[format];
 
   return <div className="media-picker" role="group" aria-label="Välj musikformat"
     data-format={format} data-running={running}

@@ -10,8 +10,10 @@ it("swipes in both directions and wraps at either end", () => {
   expect(stepFormat("cassette", left)).toBe("cd");
   expect(stepFormat("cd", left)).toBe("winamp");
   expect(stepFormat("winamp", left)).toBe("minidisc");
-  expect(stepFormat("minidisc", left)).toBe("vinyl");
-  expect(stepFormat("vinyl", right)).toBe("minidisc");
+  expect(stepFormat("minidisc", left)).toBe("reel");
+  expect(stepFormat("reel", left)).toBe("vinyl");
+  expect(stepFormat("vinyl", right)).toBe("reel");
+  expect(stepFormat("reel", right)).toBe("minidisc");
   expect(stepFormat("minidisc", right)).toBe("winamp");
   expect(stepFormat("winamp", right)).toBe("cd");
   expect(stepFormat("cd", right)).toBe("cassette");
@@ -39,6 +41,8 @@ it("remembers a valid choice and falls back to vinyl when storage is invalid or 
   expect(readFormat()).toBe("winamp");
   saveFormat("minidisc");
   expect(readFormat()).toBe("minidisc");
+  saveFormat("reel");
+  expect(readFormat()).toBe("reel");
   values.set("beatline.player.format", "invalid");
   expect(readFormat()).toBe("vinyl");
   vi.stubGlobal("localStorage", undefined);
