@@ -8,6 +8,7 @@ import { Winamp } from "./Winamp";
 import { MiniDisc } from "./MiniDisc";
 import { ReelDeck } from "./ReelDeck";
 import { RetroDeck } from "./RetroDeck";
+import { EraDeck } from "./EraDeck";
 import "./media.css";
 
 interface Props {
@@ -30,7 +31,7 @@ export const MusicDeck = memo(function MusicDeck({
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const moved = useRef(false);
 
-  const canReload = motion && (format === "cd" || format === "cassette" || format === "minidisc");
+  const canReload = motion && (format === "cd" || format === "cassette" || format === "minidisc" || format === "car");
 
   function choose(next: Format, direction: number) {
     if (format === next) {
@@ -94,6 +95,12 @@ export const MusicDeck = memo(function MusicDeck({
         return <Turntable {...playerProps} track={track} stylusSound={!!toggle && !controlsAudio}/>;
       case "winamp":
         return <Winamp {...playerProps} key={track} audioRef={audioRef}/>;
+      case "walkman":
+      case "car":
+      case "ipod":
+      case "mp3":
+      case "gramophone":
+        return <EraDeck key={loadKey} format={format} playing={playing} motion={motion} audioRef={audioRef}/>;
       case "jukebox":
       case "boom":
         return <RetroDeck key={loadKey} format={format} {...playerProps} audioRef={audioRef}/>;
@@ -107,7 +114,7 @@ export const MusicDeck = memo(function MusicDeck({
   }
   const content = renderPlayer();
   const label = controlsAudio ? (playing ? "Pausa låten" : "Spela låten")
-    : (running ? "Pausa " : "Sätt fart på ") + {vinyl:"skivspelaren",cassette:"kassettspelaren",cd:"CD-spelaren",winamp:"Winamp",minidisc:"MiniDisc-spelaren",reel:"rullbandspelaren",jukebox:"jukeboxen",boom:"bergsprängaren"}[format];
+    : (running ? "Pausa " : "Sätt fart på ") + {vinyl:"skivspelaren",cassette:"kassettspelaren",cd:"CD-spelaren",winamp:"Winamp",minidisc:"MiniDisc-spelaren",reel:"rullbandspelaren",jukebox:"jukeboxen",boom:"bergsprängaren",walkman:"Walkman",car:"bilradion",ipod:"iPod Classic",mp3:"MP3-spelaren",gramophone:"trattgrammofonen"}[format];
 
   return <div className="media-picker" role="group" aria-label="Välj musikformat"
     data-format={format} data-running={running}
@@ -117,9 +124,7 @@ export const MusicDeck = memo(function MusicDeck({
       const direction = event.key === "ArrowRight" ? 1 : -1;
       const next = stepFormat(format, direction);
       choose(next, direction);
-      if ((event.target as HTMLElement).closest(".media-dots")) {
-        event.currentTarget.querySelector<HTMLButtonElement>('[data-choice="' + next + '"]')?.focus();
-      }
+
     }}>
     <div className="media-surface" ref={surface} onPointerDown={start} onPointerMove={move}
       onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
@@ -128,11 +133,14 @@ export const MusicDeck = memo(function MusicDeck({
             aria-label={label} aria-pressed={playing && (controlsAudio || motion)}>{content}</button>
         : <div role="img" aria-label={names[format]}>{content}</div>}
     </div>
-    <div className="media-dots">
-      {formats.map((item, index) => <button key={item} type="button" data-choice={item}
-        title={names[item]} aria-label={names[item]}
-        aria-description={canReload && format === item ? "Visa inmatningen igen" : undefined} aria-pressed={format === item}
-        onClick={() => choose(item, Math.sign(index - formats.indexOf(format)))} />)}
+    <div className="model-nav">
+      <button type="button" aria-label="Föregående spelare" onClick={()=>choose(stepFormat(format,-1),-1)}>‹</button>
+      <select aria-label="Musikspelare" value={format} onKeyDown={e=>e.stopPropagation()}
+        onChange={e=>{const next=e.target.value as Format; choose(next,Math.sign(formats.indexOf(next)-formats.indexOf(format)));}}>
+        {formats.map(item=><option key={item} value={item}>{names[item]}</option>)}
+      </select>
+      {canReload && <button type="button" aria-label="Visa inmatningen igen" onClick={()=>choose(format,0)}>↻</button>}
+      <button type="button" aria-label="Nästa spelare" onClick={()=>choose(stepFormat(format,1),1)}>›</button>
     </div>
   </div>;
 });

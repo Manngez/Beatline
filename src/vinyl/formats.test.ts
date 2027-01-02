@@ -13,8 +13,11 @@ it("swipes in both directions and wraps at either end", () => {
   expect(stepFormat("minidisc", left)).toBe("reel");
   expect(stepFormat("reel", left)).toBe("jukebox");
   expect(stepFormat("jukebox", left)).toBe("boom");
-  expect(stepFormat("boom", left)).toBe("vinyl");
-  expect(stepFormat("vinyl", right)).toBe("boom");
+  const last = ["boom", "walkman", "car", "ipod", "mp3", "gramophone", "vinyl"] as const;
+  for (const [i, name] of last.slice(1).entries()) {
+    expect(stepFormat(last[i], left)).toBe(name);
+    expect(stepFormat(name, right)).toBe(last[i]);
+  }
   expect(stepFormat("boom", right)).toBe("jukebox");
   expect(stepFormat("jukebox", right)).toBe("reel");
   expect(stepFormat("reel", right)).toBe("minidisc");
@@ -47,6 +50,10 @@ it("remembers a valid choice and falls back to vinyl when storage is invalid or 
   expect(readFormat()).toBe("minidisc");
   saveFormat("reel");
   expect(readFormat()).toBe("reel");
+  for (const item of ["walkman", "car", "ipod", "mp3", "gramophone"] as const) {
+    saveFormat(item);
+    expect(readFormat()).toBe(item);
+  }
   values.set("beatline.player.format", "invalid");
   expect(readFormat()).toBe("vinyl");
   vi.stubGlobal("localStorage", undefined);

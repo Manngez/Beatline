@@ -3,13 +3,7 @@
 .media-surface:active {cursor:grabbing}
 .media-surface>div,.media-picker button.media-toggle {position:relative;display:grid;place-items:center;aspect-ratio:3/2;width:100%;padding:0;border:0;background:transparent;touch-action:pan-y pinch-zoom}
 .media-surface>div>*, .media-toggle>* {pointer-events:none}
-.media-picker .media-dots {display:flex;justify-content:center;margin-top:8px}
-.media-picker .media-dots button {display:grid;place-items:center;width:min(30px,12.5%);min-width:0;height:26px;padding:0;cursor:pointer;background:none;border:0;touch-action:manipulation}
-.media-dots button:before {content:"";width:7px;height:7px;border-radius:50%;background:#c9c4a280;box-shadow:0 1px 2px #050907,inset 0 1px 1px #fff3}
-.media-dots button[aria-pressed=true]:before {background:#ffbb69;box-shadow:0 0 7px #ff9a395e,0 1px 1px #030604,inset 0 1px #ffdf97}
-.media-dots button:hover:before {background:#fff0ce}
 .media-picker button:focus-visible {outline:2px solid #ffc06d;outline-offset:1px;border-radius:6px}
-.jb-room main .media-dots button[data-choice] {min-height:26px;box-shadow:none!important;border:0!important;background:none!important}
 .jb-player .media-picker {width:min(72%,245px,31svh);margin:10px auto 0}
 .vinyl .machine .media-picker {margin-bottom:-28px}
 @media(max-width:849px) {
@@ -62,3 +56,29 @@
 @keyframes bl-level {from {transform:scaleY(.15)} to {transform:scaleY(1)}}
 @keyframes bl-bulb {0%,100% {opacity:.36} 45% {opacity:1}}
 @keyframes bl-chase {to {stroke-dashoffset:-104}}
+.media-picker .model-nav {position:relative;display:flex;align-items:center;justify-content:center;margin:4px auto 0;height:30px;max-width:265px;z-index:2}
+.media-picker .model-nav select,.media-picker .model-nav button {
+  appearance:none;box-sizing:border-box;cursor:pointer;background:transparent!important;color:#ffda99!important;border:none!important;
+  box-shadow:none!important;font:600 13px/1.1 Arial,sans-serif;letter-spacing:normal;text-align:center;text-align-last:center;
+  text-transform:none;min-width:0;padding:0!important;height:30px;min-height:30px!important;touch-action:manipulation;
+}
+.media-picker .model-nav select {width:140px;border-radius:20px;background:#100e0870!important}
+.media-picker .model-nav option {color:#212018;background:#fff8e4}
+.media-picker .model-nav button {font:22px/1 Arial;width:36px;flex-shrink:0}
+.media-picker .model-nav select:focus-visible {outline:2px solid #ffc06d}
+.bl-era {display:block;height:auto;filter:drop-shadow(0 7px 5px #0007)}
+.bl-era .spin,.bl-era .level,.bl-era .crank,.bl-era .wheel,.bl-era .horn {
+ transform-box:fill-box;transform-origin:center;animation:media-turn 2.4s linear infinite paused
+}
+.bl-era .level {animation-name:era-level;animation-direction:alternate;transform-origin:center bottom}
+.bl-era .crank {animation-name:era-crank}
+.bl-era .wheel {animation-name:era-wheel;animation-duration:6s}
+.bl-era .horn {animation-name:era-horn;animation-duration:.42s;transform-origin:90% 90%}
+.media-picker[data-running=true] .bl-era :is(.spin,.level,.crank,.wheel,.horn) {animation-play-state:running}
+.media-picker[data-running=false] .bl-era .level {animation:none;transform:scaleY(.06)}
+.bl-era .insert {animation:era-load 1.65s ease-in-out both}
+@keyframes era-load {0% {transform:translateY(-110px)} 36% {transform:translateY(0)} 100% {transform:translateY(107px)}}
+@keyframes era-wheel {0%,45%,100% {transform:rotate(0)} 55%,80% {transform:rotate(65deg)}}
+@keyframes era-crank {0%,100% {transform:translate(0,-29px)} 25% {transform:translate(12.5px,0)} 50% {transform:translate(0,29px)} 75% {transform:translate(-12.5px,0)}}
+@keyframes era-level {0% {transform:scaleY(.18)} 45% {transform:scaleY(.85)} 65% {transform:scaleY(.54)} 100% {transform:scaleY(1)}}
+@keyframes era-horn {50% {transform:rotate(.45deg)}}
