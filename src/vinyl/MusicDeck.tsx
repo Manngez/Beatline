@@ -7,6 +7,7 @@ import { Stereo } from "./Stereo";
 import { Winamp } from "./Winamp";
 import { MiniDisc } from "./MiniDisc";
 import { ReelDeck } from "./ReelDeck";
+import { RetroDeck } from "./RetroDeck";
 import "./media.css";
 
 interface Props {
@@ -93,6 +94,9 @@ export const MusicDeck = memo(function MusicDeck({
         return <Turntable {...playerProps} track={track} stylusSound={!!toggle && !controlsAudio}/>;
       case "winamp":
         return <Winamp {...playerProps} key={track} audioRef={audioRef}/>;
+      case "jukebox":
+      case "boom":
+        return <RetroDeck key={loadKey} format={format} {...playerProps} audioRef={audioRef}/>;
       case "reel":
         return <ReelDeck key={track} playing={playing} motion={motion} audioRef={audioRef}/>;
       case "minidisc":
@@ -103,7 +107,7 @@ export const MusicDeck = memo(function MusicDeck({
   }
   const content = renderPlayer();
   const label = controlsAudio ? (playing ? "Pausa låten" : "Spela låten")
-    : (running ? "Pausa " : "Sätt fart på ") + {vinyl:"skivspelaren",cassette:"kassettspelaren",cd:"CD-spelaren",winamp:"Winamp",minidisc:"MiniDisc-spelaren",reel:"rullbandspelaren"}[format];
+    : (running ? "Pausa " : "Sätt fart på ") + {vinyl:"skivspelaren",cassette:"kassettspelaren",cd:"CD-spelaren",winamp:"Winamp",minidisc:"MiniDisc-spelaren",reel:"rullbandspelaren",jukebox:"jukeboxen",boom:"bergsprängaren"}[format];
 
   return <div className="media-picker" role="group" aria-label="Välj musikformat"
     data-format={format} data-running={running}

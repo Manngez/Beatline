@@ -4,7 +4,7 @@
 .media-surface>div,.media-picker button.media-toggle {position:relative;display:grid;place-items:center;aspect-ratio:3/2;width:100%;padding:0;border:0;background:transparent;touch-action:pan-y pinch-zoom}
 .media-surface>div>*, .media-toggle>* {pointer-events:none}
 .media-picker .media-dots {display:flex;justify-content:center;margin-top:8px}
-.media-picker .media-dots button {display:grid;place-items:center;width:30px;height:26px;padding:0;cursor:pointer;background:none;border:0;touch-action:manipulation}
+.media-picker .media-dots button {display:grid;place-items:center;width:min(30px,12.5%);min-width:0;height:26px;padding:0;cursor:pointer;background:none;border:0;touch-action:manipulation}
 .media-dots button:before {content:"";width:7px;height:7px;border-radius:50%;background:#c9c4a280;box-shadow:0 1px 2px #050907,inset 0 1px 1px #fff3}
 .media-dots button[aria-pressed=true]:before {background:#ffbb69;box-shadow:0 0 7px #ff9a395e,0 1px 1px #030604,inset 0 1px #ffdf97}
 .media-dots button:hover:before {background:#fff0ce}
@@ -46,3 +46,19 @@
 }
 .media-picker[data-running=true] .hi-set:not(.hi-load) .tape-reel {animation-play-state:running}
 @keyframes media-turn {to {transform:rotate(360deg)}}
+
+.bl-retro {display:block;height:auto;filter:drop-shadow(0 5px 4px #0008)}
+.bl-retro :is(.bl-bass,.bl-spin,.bl-eq,.bl-glow,.bl-lamp) {
+  transform-box:fill-box;transform-origin:center;
+  animation:media-turn 1.8s linear infinite paused;
+}
+.bl-retro .bl-bass {animation-name:bl-pulse;animation-duration:.46s}
+.bl-retro .bl-eq {animation-name:bl-level;transform-origin:center bottom;animation-direction:alternate}
+.bl-retro .bl-glow {animation-name:bl-bulb;animation-duration:1.2s}
+.bl-retro .bl-lamp {animation-name:bl-chase;animation-duration:.85s}
+.media-picker[data-running=true] .bl-retro :is(.bl-spin,.bl-bass,.bl-eq,.bl-glow,.bl-lamp) {animation-play-state:running}
+.media-picker[data-running=false] .bl-retro .bl-eq {animation:none;transform:scaleY(.08)}
+@keyframes bl-pulse {0%,45%,100% {transform:scale(.94)} 16% {transform:scale(1.1)}}
+@keyframes bl-level {from {transform:scaleY(.15)} to {transform:scaleY(1)}}
+@keyframes bl-bulb {0%,100% {opacity:.36} 45% {opacity:1}}
+@keyframes bl-chase {to {stroke-dashoffset:-104}}

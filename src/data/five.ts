@@ -98,6 +98,7 @@ const allHits = getSongsForCategory("mixed", { difficulty: ["level1"] }).filter(
   song.title.split(" (")[0].length <= 45 && song.artist.length <= 36 &&
   !/\b(19|20)\d{2}\b|remaster|\blive\b/i.test(song.title));
 // Preserve in-progress scores and previously shared rounds when the catalog grows.
+const jan2Hits = allHits.filter(song => Number(song.id.slice(5)) <= 353);
 const dec29Hits = allHits.filter(song => Number(song.id.slice(5)) <= 351 && song.title.length <= 45);
 const previousHits = dec29Hits.filter(song => song.id !== "card-289" && Number(song.id.slice(5)) <= 313);
 
@@ -129,7 +130,7 @@ export function makeRound(seed: number, exclude: string[] = [], pool = allHits):
 
 export function dailyRound(day: string) {
   const dayNumber = Math.floor(Date.parse(day) / DAY);
-  const pool = day < "2026-12-29" ? previousHits : day === "2026-12-29" ? dec29Hits : allHits;
+  const pool = day < "2026-12-29" ? previousHits : day === "2026-12-29" ? dec29Hits : day <= "2027-01-02" ? jan2Hits : allHits;
   return makeRound(Math.imul(dayNumber, 2654435761), [], pool);
 }
 

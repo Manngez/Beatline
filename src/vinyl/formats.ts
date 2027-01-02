@@ -1,7 +1,8 @@
-export const formats = ["vinyl", "cassette", "cd", "winamp", "minidisc", "reel"] as const;
+export const formats = ["vinyl", "cassette", "cd", "winamp", "minidisc", "reel", "jukebox", "boom"] as const;
 export type Format = typeof formats[number];
 export const names: Record<Format, string> = {
   vinyl: "Skivspelare", cassette: "Kassettband", cd: "CD-skiva", winamp: "Winamp", minidisc: "MiniDisc", reel: "Rullbandspelare",
+  jukebox: "Jukebox", boom: "Bergsprängare",
 };
 
 const key = "beatline.player.format";

@@ -104,7 +104,7 @@ export function Vinyl({ children, leave, track = "intro", side = 0, finished = f
         <p>Utan en vald ljudfil styr spelaren bara animationen.</p>
       </details>
       <p>Beatline räknar automatiskt starter och avslut i matcher och Dagens fem. För matcher räknas också antalet deltagare. Matchernas spelarnamn skickas inte till räknaren.</p>
-      <p>Svep åt sidan på spelaren för att växla mellan vinyl, kassett, CD, Winamp, MiniDisc och rullbandspelare. Du kan också välja med prickarna. Tryck på samma prick igen för att se CD:n, kassetten eller MiniDisc-skivan matas in på nytt.</p>
+      <p>Svep åt sidan på spelaren för att växla mellan vinyl, kassett, CD, Winamp, MiniDisc, rullbandspelare, jukebox och bergsprängare. Du kan också välja med prickarna. Tryck på samma prick igen för att se CD:n, kassetten eller MiniDisc-skivan matas in på nytt.</p>
       <label className="check"><input type="checkbox" checked={sound} onChange={switchSound}/>Ljudeffekter</label>
       <label className="check"><input type="checkbox" checked={motion} onChange={e => switchMotion(e.target.checked)}/>Animationer</label>
       <a className="v-text" href={(document.getElementById("beatline-bug-report") as HTMLAnchorElement | null)?.href ?? "https://github.com/Manngez/Beatline/issues/new"}

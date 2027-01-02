@@ -11,8 +11,12 @@ it("swipes in both directions and wraps at either end", () => {
   expect(stepFormat("cd", left)).toBe("winamp");
   expect(stepFormat("winamp", left)).toBe("minidisc");
   expect(stepFormat("minidisc", left)).toBe("reel");
-  expect(stepFormat("reel", left)).toBe("vinyl");
-  expect(stepFormat("vinyl", right)).toBe("reel");
+  expect(stepFormat("reel", left)).toBe("jukebox");
+  expect(stepFormat("jukebox", left)).toBe("boom");
+  expect(stepFormat("boom", left)).toBe("vinyl");
+  expect(stepFormat("vinyl", right)).toBe("boom");
+  expect(stepFormat("boom", right)).toBe("jukebox");
+  expect(stepFormat("jukebox", right)).toBe("reel");
   expect(stepFormat("reel", right)).toBe("minidisc");
   expect(stepFormat("minidisc", right)).toBe("winamp");
   expect(stepFormat("winamp", right)).toBe("cd");
