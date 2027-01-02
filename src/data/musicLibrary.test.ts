@@ -193,6 +193,24 @@ describe("Beatline music library", () => {
     expect(added.find(s => s.card === 430)).toMatchObject({title: "Crush on You (Remix)", year: 1997});
   });
 
+  it("keeps all eleven additional classics in quick play with their selected years", () => {
+    const hits = getSongsForCategory("mixed", {selection:["hit"]});
+    const classics = hits.filter(s => Number(s.id.slice(5)) >= 434 && Number(s.id.slice(5)) <= 444);
+    expect(classics.map(s => [s.title, s.year])).toEqual([
+      ["What a Wonderful World", 1967],
+      ["Fly Me to the Moon", 1964],
+      ["Mack the Knife", 1959],
+      ["Sommar, sommar, sommar", 1952],
+      ["Hey Jude", 1968],
+      ["(I Can't Get No) Satisfaction", 1965],
+      ["Visa vid vindens ängar", 1966],
+      ["Öppna landskap", 1982],
+      ["Moviestar", 1975],
+      ["Like a Virgin", 1984],
+      ["Anti-Hero", 2022],
+    ]);
+  });
+
   it("mixes lists without duplicating cards and combines filters across groups", () => {
     const first = getSongsForCategory("mixed", {collection:["afterparty"]});
     const second = getSongsForCategory("mixed", {collection:["rockstage"]});
@@ -200,7 +218,7 @@ describe("Beatline music library", () => {
     expect(combined.length).toBeLessThan(first.length + second.length);
     expect(new Set(combined)).toEqual(new Set([...first,...second]));
     const hits = getSongsForCategory("mixed", { selection:["hit"] });
-    expect(hits.length).toBe(287);
+    expect(hits.length).toBe(298);
     expect(getSongsForCategory("mixed", { difficulty:["level1"] })).toEqual(hits);
     const filters = {selection:["hit"], decade:["1990"]};
     const subset = getSongsForCategory("mixed", {...filters, theme:["sw"]});

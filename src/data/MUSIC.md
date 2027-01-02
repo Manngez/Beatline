@@ -1,6 +1,6 @@
 # Beatlines låtkatalog
 
-Den aktiva katalogen i `musicLibrary.json` innehåller 433 låtar. Varje kort har fyra fält.
+Den aktiva katalogen i `musicLibrary.json` innehåller 444 låtar. Varje kort har fyra fält.
 
 | Fält | Innehåll |
 | --- | --- |
@@ -28,7 +28,7 @@ Stavning, artistuppgifter och årtal har jämförts med utgivningsuppgifter. Utg
 
 ## Urval
 
-Snabbstart använder 287 låtar från **Välkända hits**. I **På en enhet** och **Med mobiler** kan alla 433 kort dras. **Rensa** återställer hela urvalet. Svårighet och genrer är uppskattningar. **Före 1960** samlar de tidigaste årtiondena.
+Snabbstart använder 298 låtar från **Välkända hits**. I **På en enhet** och **Med mobiler** kan alla 444 kort dras. **Rensa** återställer hela urvalet. Svårighet och genrer är uppskattningar. **Före 1960** samlar de tidigaste årtiondena.
 
 I `songTags.ts` finns kortnummer för teman och nivåer. I `songs.ts` kombineras de till låtlistor och filter. Val i samma grupp breddar urvalet. Val i olika grupper begränsar det. Samma kort räknas bara en gång även om det ingår i flera listor.
 
@@ -39,3 +39,5 @@ Tidigare musikmatcher innehåller sina egna kortlekar och återupptas därför i
 Efter ändringar kör du `npm test`, `npx tsc --noEmit` och `npm run build`.
 
 För kort 320 och 322 används utgivningsåren för Thriller (1982) respektive singeln Rolling in the Deep (2010). Kort 321 avser nyinspelningen av Take On Me från 1985. Kort 315 behåller listans år 1947 eftersom uppgifterna om första utgåvan varierar.
+
+Kort 437 avser Sten Carlbergs melodi Sommar, sommar, sommar från 1952. Spotify-länken går till en senare tolkning med Göteborg Wind Orchestra och Jerker Johansson. Kort 440 avser Mats Paulsons Visa vid vindens ängar från 1966.
