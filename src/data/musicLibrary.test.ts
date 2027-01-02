@@ -184,6 +184,15 @@ describe("Beatline music library", () => {
     expect(getSongsForCategory("mixed", { decade:["early"] })).toEqual(ALL_SONGS.filter(s => s.year < 1960));
   });
 
+  it("adds three cards per artist without replacing earlier picks", () => {
+    const artists = ["Frank Zappa","Bruce Springsteen","KISS","Lynyrd Skynyrd","Red Hot Chili Peppers","Destiny's Child","Eminem","Bananarama","Blur","Lil' Kim","Titiyo"];
+    const added = library.filter(s => s.card >= 401 && s.card <= 433);
+    for (const artist of artists) {
+      expect(added.filter(s => s.artist === artist), artist).toHaveLength(3);
+    }
+    expect(added.find(s => s.card === 430)).toMatchObject({title: "Crush on You (Remix)", year: 1997});
+  });
+
   it("mixes lists without duplicating cards and combines filters across groups", () => {
     const first = getSongsForCategory("mixed", {collection:["afterparty"]});
     const second = getSongsForCategory("mixed", {collection:["rockstage"]});
@@ -191,7 +200,7 @@ describe("Beatline music library", () => {
     expect(combined.length).toBeLessThan(first.length + second.length);
     expect(new Set(combined)).toEqual(new Set([...first,...second]));
     const hits = getSongsForCategory("mixed", { selection:["hit"] });
-    expect(hits.length).toBe(265);
+    expect(hits.length).toBe(287);
     expect(getSongsForCategory("mixed", { difficulty:["level1"] })).toEqual(hits);
     const filters = {selection:["hit"], decade:["1990"]};
     const subset = getSongsForCategory("mixed", {...filters, theme:["sw"]});
